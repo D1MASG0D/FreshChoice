@@ -1,126 +1,116 @@
--- FreshChoice shift management - database schema
--- Import this file through phpMyAdmin (Import tab) or:
---   mariadb -h 127.0.0.1 -u root < database/schema.sql
---
--- It drops and recreates the database, so run it only on a development machine.
+-- FreshChoice Database Schema (MariaDB / MySQL)
+CREATE DATABASE IF NOT EXISTS freshchoice_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 
-DROP DATABASE IF EXISTS freshchoice;
-CREATE DATABASE freshchoice CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE freshchoice;
+USE freshchoice_db;
 
--- The three supermarkets. min_staff is the number of people a store
--- wants scheduled on one day; the calendar marks a day that falls below it.
-CREATE TABLE stores (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    name       VARCHAR(60)  NOT NULL,
-    address    VARCHAR(120) NOT NULL,
-    min_staff  TINYINT      NOT NULL DEFAULT 2
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS shift_post;
+DROP TABLE IF EXISTS attendance;
+DROP TABLE IF EXISTS availability;
+DROP TABLE IF EXISTS request;
+DROP TABLE IF EXISTS shift;
+DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS store;
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- 1. STORE
+CREATE TABLE store (
+    store_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    address VARCHAR(100) NOT NULL
 );
 
--- One row per account. role decides which portal the person enters.
--- store_id is the home store; a shift can still be scheduled in another store.
-CREATE TABLE users (
-    id             INT AUTO_INCREMENT PRIMARY KEY,
-    first_name     VARCHAR(50)  NOT NULL,
-    last_name      VARCHAR(50)  NOT NULL,
-    email          VARCHAR(120) NOT NULL UNIQUE,
-    password_hash  VARCHAR(255) NOT NULL,
-    role           ENUM('manager', 'employee') NOT NULL DEFAULT 'employee',
-    store_id       INT          NULL,
-    contract_hours TINYINT      NOT NULL DEFAULT 16,
-    CONSTRAINT fk_users_store FOREIGN KEY (store_id) REFERENCES stores(id)
+-- 2. USER
+CREATE TABLE user (
+    user_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    store_id INT UNSIGNED NOT NULL,
+    role ENUM('employee', 'manager') NOT NULL DEFAULT 'employee',
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone_number VARCHAR(20) NULL DEFAULT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE RESTRICT
 );
 
--- A scheduled shift: one employee, one store, one date and time range.
-CREATE TABLE shifts (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    user_id    INT  NOT NULL,
-    store_id   INT  NOT NULL,
-    work_date  DATE NOT NULL,
+-- 3. SHIFT
+CREATE TABLE shift (
+    shift_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    store_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    shift_date DATE NOT NULL,
     start_time TIME NOT NULL,
-    end_time   TIME NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_shifts_user  FOREIGN KEY (user_id)  REFERENCES users(id),
-    CONSTRAINT fk_shifts_store FOREIGN KEY (store_id) REFERENCES stores(id),
-    INDEX idx_shifts_date (work_date)
+    end_time TIME NOT NULL,
+    UNIQUE KEY uq_user_shift_start (user_id, shift_date, start_time),
+    CHECK (end_time > start_time),
+    INDEX idx_shift_date (shift_date),
+    FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
 
--- Days an employee says they can or cannot work. Only approved rows are
--- used by the conflict checks.
+-- 4. REQUEST
+CREATE TABLE request (
+    request_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    reason VARCHAR(255) NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    reviewed_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (end_date >= start_date),
+    INDEX idx_request_status (status),
+    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (reviewed_by) REFERENCES user(user_id) ON DELETE SET NULL
+);
+
+-- 5. AVAILABILITY
 CREATE TABLE availability (
-    id           INT AUTO_INCREMENT PRIMARY KEY,
-    user_id      INT  NOT NULL,
-    work_date    DATE NOT NULL,
-    is_available TINYINT(1) NOT NULL DEFAULT 1,
-    status       ENUM('pending', 'approved', 'declined') NOT NULL DEFAULT 'pending',
-    note         VARCHAR(255) NULL,
-    CONSTRAINT fk_availability_user FOREIGN KEY (user_id) REFERENCES users(id)
-);
-
--- A shift with no employee yet, shown on the staff portal.
-CREATE TABLE shift_posts (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    store_id   INT  NOT NULL,
-    work_date  DATE NOT NULL,
+    availability_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    weekday TINYINT UNSIGNED NOT NULL,
     start_time TIME NOT NULL,
-    end_time   TIME NOT NULL,
-    needed     TINYINT NOT NULL DEFAULT 1,
-    status     ENUM('open', 'filled') NOT NULL DEFAULT 'open',
-    created_by INT  NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_posts_store   FOREIGN KEY (store_id)   REFERENCES stores(id),
-    CONSTRAINT fk_posts_creator FOREIGN KEY (created_by) REFERENCES users(id)
+    end_time TIME NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    reviewed_by INT UNSIGNED NULL,
+    CHECK (weekday BETWEEN 1 AND 7),
+    CHECK (end_time > start_time),
+    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (reviewed_by) REFERENCES user(user_id) ON DELETE SET NULL
 );
 
--- One row for every change made in the app, written in the same
--- transaction as the change itself.
-CREATE TABLE audit_log (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    user_id    INT NOT NULL,
-    action     VARCHAR(60) NOT NULL,
-    table_name VARCHAR(60) NOT NULL,
-    record_id  INT NOT NULL,
-    reason     VARCHAR(255) NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 6. ATTENDANCE
+CREATE TABLE attendance (
+    attendance_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    attendance_date DATE NOT NULL,
+    type ENUM('present', 'late', 'sick') NOT NULL DEFAULT 'present',
+    minutes_late SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    recorded_by INT UNSIGNED NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_user_attendance_day_type (user_id, attendance_date, type),
+    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (recorded_by) REFERENCES user(user_id) ON DELETE SET NULL
 );
 
-INSERT INTO stores (name, address, min_staff) VALUES
-('FreshChoice Central', 'Marktstraat 12', 3),
-('FreshChoice North',   'Noorderweg 4',   2),
-('FreshChoice South',   'Zuiderlaan 88',  2);
-
--- Every demo account uses the password: password123
-INSERT INTO users (first_name, last_name, email, password_hash, role, store_id, contract_hours) VALUES
-('Sara',  'Bakker',  'manager@freshchoice.test', '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'manager',  1, 40),
-('Diego', 'Martins', 'diego@freshchoice.test',   '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'manager',  1, 40),
-('Lena',  'Visser',  'lena@freshchoice.test',    '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'employee', 1, 24),
-('Tom',   'de Boer', 'tom@freshchoice.test',     '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'employee', 1, 16),
-('Maya',  'Haddad',  'maya@freshchoice.test',    '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'employee', 1, 20),
-('Noah',  'Jansen',  'noah@freshchoice.test',    '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'employee', 2, 16),
-('Iris',  'Smit',    'iris@freshchoice.test',    '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'employee', 2, 20),
-('Youssef', 'Karim', 'youssef@freshchoice.test', '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'employee', 3, 16),
-('Emma',  'Peters',  'emma@freshchoice.test',    '$2y$12$qt0BIOu6XjiDRMF9Cth8oOAN4e/M/M4jyECIOxrErOIKgHpSPuVUC', 'employee', 3, 12);
-
--- Example shifts for the current week, so the calendar is not empty.
--- WEEKDAY(CURDATE()) gives 0 for Monday, so this is always this week's Monday.
-SET @monday = DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY);
-
-INSERT INTO shifts (user_id, store_id, work_date, start_time, end_time) VALUES
-(3, 1, @monday,                        '09:00', '17:00'),
-(4, 1, @monday,                        '12:00', '20:00'),
-(6, 2, @monday,                        '08:00', '14:00'),
-(5, 1, DATE_ADD(@monday, INTERVAL 1 DAY), '09:00', '17:00'),
-(7, 2, DATE_ADD(@monday, INTERVAL 1 DAY), '14:00', '20:00'),
-(8, 3, DATE_ADD(@monday, INTERVAL 1 DAY), '09:00', '13:00'),
-(3, 1, DATE_ADD(@monday, INTERVAL 2 DAY), '09:00', '17:00'),
-(9, 3, DATE_ADD(@monday, INTERVAL 2 DAY), '13:00', '20:00');
-
--- One approved day off, three days from now, so the availability warning
--- can be seen on the assign form.
-INSERT INTO availability (user_id, work_date, is_available, status, note) VALUES
-(3, DATE_ADD(CURDATE(), INTERVAL 3 DAY), 0, 'approved', 'Family appointment');
-
--- Two open shifts for next week.
-INSERT INTO shift_posts (store_id, work_date, start_time, end_time, needed, created_by) VALUES
-(1, DATE_ADD(@monday, INTERVAL 7 DAY), '09:00', '17:00', 1, 1),
-(2, DATE_ADD(@monday, INTERVAL 8 DAY), '12:00', '20:00', 1, 1);
+-- 7. SHIFT_POST
+CREATE TABLE shift_post (
+    post_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    shift_id INT UNSIGNED NULL UNIQUE,
+    store_id INT UNSIGNED NOT NULL,
+    shift_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    posted_by INT UNSIGNED NOT NULL,
+    claimed_by INT UNSIGNED NULL,
+    status ENUM('open', 'claimed', 'cancelled') NOT NULL DEFAULT 'open',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (end_time > start_time),
+    INDEX idx_post_status_date (status, shift_date),
+    FOREIGN KEY (shift_id) REFERENCES shift(shift_id) ON DELETE SET NULL,
+    FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE CASCADE,
+    FOREIGN KEY (posted_by) REFERENCES user(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (claimed_by) REFERENCES user(user_id) ON DELETE SET NULL
+);
