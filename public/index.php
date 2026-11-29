@@ -24,12 +24,29 @@ require __DIR__ . '/../config/db.php';
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
+// Fatima's security helpers and services. Security::sendHeaders() adds the
+// X-Frame-Options / nosniff / no-store headers to every page.
+require BASE_PATH . '/app/Security/Security.php';
+require BASE_PATH . '/app/Security/AccessControl.php';
+foreach (glob(BASE_PATH . '/app/Services/*.php') as $file) {
+    require $file;
+}
+
+Security::sendHeaders();
+
 require BASE_PATH . '/app/core/Model.php';
 foreach (glob(BASE_PATH . '/app/models/*.php') as $file) {
     require $file;
 }
 foreach (glob(BASE_PATH . '/app/controllers/*.php') as $file) {
     require $file;
+}
+
+// Sessions that started before store_id was stored still need it: the review
+// and account services compare it with the row they are asked to act on.
+if (user_id() !== null && ! isset($_SESSION['store_id'])) {
+    $signedIn = (new User(db()))->find(user_id());
+    $_SESSION['store_id'] = (int) ($signedIn['store_id'] ?? 0);
 }
 
 // Work out which page was asked for.
@@ -73,6 +90,22 @@ $routes = [
 
     'GET /my-schedule'   => ['ScheduleController', 'mySchedule', 'employee'],
     'GET /open-shifts'   => ['ShiftPostController', 'index', 'employee'],
+
+    // An employee asks; a manager answers.
+    'GET /requests'             => ['RequestController', 'dayOff', 'employee'],
+    'POST /requests/save'       => ['RequestController', 'saveDayOff', 'employee'],
+    'GET /availability'         => ['RequestController', 'availability', 'employee'],
+    'POST /availability/save'   => ['RequestController', 'saveAvailability', 'employee'],
+    'GET /review'               => ['ReviewController', 'index', 'manager'],
+    'POST /review/request'      => ['ReviewController', 'request', 'manager'],
+    'POST /review/availability' => ['ReviewController', 'availability', 'manager'],
+
+    // Accounts, and the password pages.
+    'GET /accounts'         => ['AccountController', 'index', 'manager'],
+    'POST /accounts/save'   => ['AccountController', 'store', 'manager'],
+    'POST /accounts/reset'  => ['AccountController', 'resetPassword', 'manager'],
+    'GET /password'         => ['AccountController', 'password', 'any'],
+    'POST /password/save'   => ['AccountController', 'changePassword', 'any'],
 ];
 
 if (! isset($routes[$key])) {

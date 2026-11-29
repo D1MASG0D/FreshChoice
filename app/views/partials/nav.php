@@ -11,10 +11,15 @@
                     <li class="nav-item"><a class="nav-link" href="<?= url('/calendar') ?>">Schedule</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url('/shift/new') ?>">Assign a shift</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url('/posts') ?>">Shift posts</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= url('/review') ?>">Review</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= url('/accounts') ?>">Accounts</a></li>
                 <?php else: ?>
                     <li class="nav-item"><a class="nav-link" href="<?= url('/my-schedule') ?>">My schedule</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url('/open-shifts') ?>">Open shifts</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= url('/requests') ?>">Day off</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= url('/availability') ?>">Availability</a></li>
                 <?php endif; ?>
+                <li class="nav-item"><a class="nav-link" href="<?= url('/password') ?>">Password</a></li>
             </ul>
 
             <span class="text-muted small me-3">

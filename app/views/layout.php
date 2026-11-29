@@ -6,6 +6,7 @@
  *   'app'      the normal pages, inside a Bootstrap container with the nav
  *   'auth'     the sign-in page, no nav and no container
  *   'overview' the tile page, which brings its own full-width header
+ *   'account'  Niya's create-employee page, full width under the nav
  */
 $shell = $shell ?? 'app';
 ?>
@@ -20,9 +21,15 @@ $shell = $shell ?? 'app';
     <link href="<?= BASE_URL ?>/css/overview.css" rel="stylesheet">
     <?php if ($shell === 'auth'): ?>
         <link href="<?= BASE_URL ?>/css/login.css" rel="stylesheet">
+    <?php elseif ($shell === 'account'): ?>
+        <link href="<?= BASE_URL ?>/css/create-employee.css" rel="stylesheet">
     <?php endif; ?>
 </head>
-<body class="<?= $shell === 'auth' ? 'auth-page' : 'app-page' ?>">
+<body class="<?= match ($shell) {
+    'auth'    => 'auth-page',
+    'account' => 'account-page',
+    default   => 'app-page',
+} ?>">
 <?php if ($shell !== 'auth'): ?>
     <?php require BASE_PATH . '/app/views/partials/nav.php'; ?>
 
@@ -37,6 +44,10 @@ $shell = $shell ?? 'app';
     </main>
 <?php elseif ($shell === 'overview'): ?>
     <?= $content ?>
+<?php elseif ($shell === 'account'): ?>
+    <main class="account-main">
+        <?= $content ?>
+    </main>
 <?php else: ?>
     <main class="container py-4">
         <?= $content ?>

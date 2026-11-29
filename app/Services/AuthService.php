@@ -2,6 +2,19 @@
 
 declare(strict_types=1);
 
+/**
+ * Signing in, with the attempt limit Fatima wrote.
+ *
+ * The rules are hers: five failed tries lock the browser out for five
+ * minutes, the e-mail is validated before it reaches the database, a wrong
+ * e-mail and a wrong password give the same answer, and an old password hash
+ * is upgraded on the next successful sign-in.
+ *
+ * The queries below were rewritten for Arda's tables (user / user_id) and the
+ * session keys match the ones the rest of the app reads:
+ *
+ *     $_SESSION['user_id'], $_SESSION['store_id'], $_SESSION['role'], $_SESSION['name']
+ */
 class AuthService
 {
     private PDO $pdo;
@@ -26,12 +39,12 @@ class AuthService
         $cleanEmail = filter_var(trim($email), FILTER_VALIDATE_EMAIL);
         if ($cleanEmail === false || $password === '') {
             $this->recordFailedAttempt();
-            return ['success' => false, 'error' => 'Invalid email or password.'];
+            return ['success' => false, 'error' => 'That e-mail and password do not match an account.'];
         }
 
         $stmt = $this->pdo->prepare(
-            'SELECT id, store_id, role, first_name, last_name, email, password_hash
-             FROM users
+            'SELECT user_id AS id, store_id, role, first_name, last_name, email, password_hash
+             FROM user
              WHERE email = :email
              LIMIT 1'
         );
@@ -40,14 +53,13 @@ class AuthService
 
         if (!$user || !AccessControl::verifyPassword($password, $user['password_hash'])) {
             $this->recordFailedAttempt();
-            return ['success' => false, 'error' => 'Invalid email or password.'];
+            return ['success' => false, 'error' => 'That e-mail and password do not match an account.'];
         }
 
         if (AccessControl::needsRehash($user['password_hash'])) {
-            $newHash = AccessControl::hashPassword($password);
-            $updateStmt = $this->pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
+            $updateStmt = $this->pdo->prepare('UPDATE user SET password_hash = :hash WHERE user_id = :id');
             $updateStmt->execute([
-                ':hash' => $newHash,
+                ':hash' => AccessControl::hashPassword($password),
                 ':id'   => $user['id'],
             ]);
         }
@@ -55,10 +67,10 @@ class AuthService
         $this->clearFailedAttempts();
         Security::regenerateSession();
 
-        $_SESSION['user_id']    = (int)$user['id'];
-        $_SESSION['store_id']   = (int)$user['store_id'];
+        $_SESSION['user_id']    = (int) $user['id'];
+        $_SESSION['store_id']   = (int) $user['store_id'];
         $_SESSION['role']       = $user['role'];
-        $_SESSION['name']       = $user['first_name'] . ' ' . $user['last_name'];
+        $_SESSION['name']       = trim($user['first_name'] . ' ' . $user['last_name']);
         $_SESSION['first_name'] = $user['first_name'];
         $_SESSION['last_name']  = $user['last_name'];
 

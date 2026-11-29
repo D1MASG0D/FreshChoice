@@ -67,20 +67,25 @@ class Security
         session_destroy();
     }
 
+    /**
+     * The token lives under $_SESSION['csrf'], the key the rest of the app
+     * and the csrf_field() helper already use, so a form rendered by any
+     * page validates inside this class too.
+     */
     public static function getCsrfToken(): string
     {
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        if (empty($_SESSION['csrf'])) {
+            $_SESSION['csrf'] = bin2hex(random_bytes(32));
         }
-        return $_SESSION['csrf_token'];
+        return $_SESSION['csrf'];
     }
 
     public static function verifyCsrfToken(?string $token): bool
     {
-        if (empty($_SESSION['csrf_token']) || empty($token)) {
+        if (empty($_SESSION['csrf']) || empty($token)) {
             return false;
         }
-        return hash_equals($_SESSION['csrf_token'], $token);
+        return hash_equals($_SESSION['csrf'], $token);
     }
 
     public static function sendHeaders(): void

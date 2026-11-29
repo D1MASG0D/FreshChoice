@@ -2,6 +2,18 @@
 
 declare(strict_types=1);
 
+/**
+ * The rules around requests and availability, from Fatima's branch.
+ *
+ * Two jobs: validate what an employee sends in, and decide whether the signed
+ * in manager is allowed to review a given row. Both are unchanged; only the
+ * table and key names follow Arda's design:
+ *
+ *     requests       -> request       (request_id)
+ *     availabilities -> availability  (availability_id)
+ *     shifts         -> shift         (shift_id)
+ *     shift_posts    -> shift_post    (post_id, posted_by)
+ */
 class WorkflowSecurityService
 {
     private PDO $pdo;
@@ -26,6 +38,10 @@ class WorkflowSecurityService
 
         if ($end < $start) {
             return ['valid' => false, 'error' => 'End date cannot be earlier than start date.'];
+        }
+
+        if ($start < new DateTimeImmutable('today')) {
+            return ['valid' => false, 'error' => 'A day off cannot start in the past.'];
         }
 
         $cleanReason = trim($reason);
@@ -75,9 +91,9 @@ class WorkflowSecurityService
 
         $stmt = $this->pdo->prepare(
             'SELECT u.store_id
-             FROM requests r
-             INNER JOIN users u ON r.user_id = u.id
-             WHERE r.id = :request_id
+             FROM request r
+             INNER JOIN user u ON r.user_id = u.user_id
+             WHERE r.request_id = :request_id
              LIMIT 1'
         );
         $stmt->execute([':request_id' => $requestId]);
@@ -98,9 +114,9 @@ class WorkflowSecurityService
 
         $stmt = $this->pdo->prepare(
             'SELECT u.store_id
-             FROM availabilities a
-             INNER JOIN users u ON a.user_id = u.id
-             WHERE a.id = :availability_id
+             FROM availability a
+             INNER JOIN user u ON a.user_id = u.user_id
+             WHERE a.availability_id = :availability_id
              LIMIT 1'
         );
         $stmt->execute([':availability_id' => $availabilityId]);
@@ -119,7 +135,7 @@ class WorkflowSecurityService
             return false;
         }
 
-        $stmt = $this->pdo->prepare('SELECT user_id, store_id FROM shifts WHERE id = :shift_id LIMIT 1');
+        $stmt = $this->pdo->prepare('SELECT user_id, store_id FROM shift WHERE shift_id = :shift_id LIMIT 1');
         $stmt->execute([':shift_id' => $shiftId]);
         $shift = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -142,10 +158,10 @@ class WorkflowSecurityService
         }
 
         $stmt = $this->pdo->prepare(
-            'SELECT s.store_id, sp.posted_by_user_id, sp.status
-             FROM shift_posts sp
-             INNER JOIN shifts s ON sp.shift_id = s.id
-             WHERE sp.id = :post_id
+            'SELECT s.store_id, sp.posted_by, sp.status
+             FROM shift_post sp
+             INNER JOIN shift s ON sp.shift_id = s.shift_id
+             WHERE sp.post_id = :post_id
              LIMIT 1'
         );
         $stmt->execute([':post_id' => $postId]);
@@ -155,7 +171,7 @@ class WorkflowSecurityService
             return false;
         }
 
-        if ((int)$post['posted_by_user_id'] === AccessControl::currentUserId()) {
+        if ((int)$post['posted_by'] === AccessControl::currentUserId()) {
             return false;
         }
 

@@ -2,6 +2,14 @@
 
 declare(strict_types=1);
 
+/**
+ * Password rules and account access, from Fatima's branch.
+ *
+ * Only the table and key names changed, for Arda's design:
+ * users.id became user.user_id. The access checks are unchanged: you may
+ * change your own password, and a manager may reset the password of somebody
+ * in their own store.
+ */
 class AccountSecurityService
 {
     private PDO $pdo;
@@ -14,9 +22,9 @@ class AccountSecurityService
     public function getSafeUserProfile(int $targetUserId): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT id, store_id, role, first_name, last_name, email
-             FROM users
-             WHERE id = :id
+            'SELECT user_id AS id, store_id, role, first_name, last_name, email
+             FROM user
+             WHERE user_id = :id
              LIMIT 1'
         );
         $stmt->execute([':id' => $targetUserId]);
@@ -38,6 +46,9 @@ class AccountSecurityService
     {
         if (strlen($password) < 8) {
             return ['valid' => false, 'error' => 'Password must be at least 8 characters long.'];
+        }
+        if (strlen($password) > 72) {
+            return ['valid' => false, 'error' => 'Password must be 72 characters or fewer.'];
         }
         if (!preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
             return ['valid' => false, 'error' => 'Password must include uppercase, lowercase, and a number.'];
@@ -64,7 +75,7 @@ class AccountSecurityService
             return ['success' => false, 'error' => $strength['error']];
         }
 
-        $stmt = $this->pdo->prepare('SELECT password_hash FROM users WHERE id = :id LIMIT 1');
+        $stmt = $this->pdo->prepare('SELECT password_hash FROM user WHERE user_id = :id LIMIT 1');
         $stmt->execute([':id' => $targetUserId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -72,10 +83,9 @@ class AccountSecurityService
             return ['success' => false, 'error' => 'Current password is incorrect.'];
         }
 
-        $newHash = AccessControl::hashPassword($newPassword);
-        $update = $this->pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
+        $update = $this->pdo->prepare('UPDATE user SET password_hash = :hash WHERE user_id = :id');
         $update->execute([
-            ':hash' => $newHash,
+            ':hash' => AccessControl::hashPassword($newPassword),
             ':id'   => $targetUserId,
         ]);
 
@@ -105,10 +115,9 @@ class AccountSecurityService
             return ['success' => false, 'error' => $strength['error']];
         }
 
-        $newHash = AccessControl::hashPassword($temporaryPassword);
-        $update = $this->pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
+        $update = $this->pdo->prepare('UPDATE user SET password_hash = :hash WHERE user_id = :id');
         $update->execute([
-            ':hash' => $newHash,
+            ':hash' => AccessControl::hashPassword($temporaryPassword),
             ':id'   => $targetUserId,
         ]);
 

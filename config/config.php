@@ -138,6 +138,13 @@ function day_label(string $date): string
     return (new DateTimeImmutable($date))->format('D j M');
 }
 
+/** Arda's availability table stores 1-7, Monday first. */
+function weekday_label(int $weekday): string
+{
+    return ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][$weekday - 1]
+        ?? 'Day ' . $weekday;
+}
+
 /**
  * The planning window rule, in one place: a date must be a real date, not
  * in the past, and no further ahead than MAX_WEEKS_AHEAD.
