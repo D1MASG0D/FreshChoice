@@ -1,18 +1,16 @@
 <?php /** FR-05: one week, Monday to Sunday, all three stores or one. */ ?>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <div>
-        <h1 class="h3 mb-0">Schedule</h1>
-        <div class="text-muted small week-label">
-            Week of <?= e(day_label($days[0])) ?> &ndash; <?= e(day_label($days[6])) ?>
-        </div>
+<div class="page-head">
+    <h1>Schedule</h1>
+    <div class="page-sub">
+        Week of <?= e(day_label($days[0])) ?> &ndash; <?= e(day_label($days[6])) ?>
     </div>
+</div>
 
-    <div class="d-flex gap-2 week-nav">
-        <a class="btn btn-outline-success btn-sm" href="<?= url('/calendar?week=' . $previous . '&store=' . $storeId) ?>">&larr; Previous</a>
-        <a class="btn btn-outline-success btn-sm" href="<?= url('/calendar?week=' . $next . '&store=' . $storeId) ?>">Next &rarr;</a>
-        <a class="btn btn-success btn-sm" href="<?= url('/shift/new') ?>">Assign a shift</a>
-    </div>
+<div class="d-flex flex-wrap justify-content-center gap-2 mb-3 week-nav">
+    <a class="fc-button" href="<?= url('/calendar?week=' . $previous . '&store=' . $storeId) ?>">&larr; Previous</a>
+    <a class="fc-button" href="<?= url('/calendar?week=' . $next . '&store=' . $storeId) ?>">Next &rarr;</a>
+    <a class="fc-button fc-button-solid" href="<?= url('/shift/new') ?>">Assign a shift</a>
 </div>
 
 <form class="row g-2 align-items-end mb-3" method="get" action="<?= url('/calendar') ?>">

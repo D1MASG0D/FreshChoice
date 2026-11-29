@@ -1,15 +1,11 @@
 <?php
 /**
- * Signing in and out.
+ * Signing in and out, plus the overview page a user lands on.
  *
- * PLACEHOLDER for FR-01. Person 4 owns the real login page: this file is
- * deliberately the only place that touches the login form, and the rest of
+ * This file is the only place that touches the login form, and the rest of
  * the app only relies on three session values:
  *
  *     $_SESSION['user_id'], $_SESSION['role'], $_SESSION['name']
- *
- * To swap in the real page, replace this controller and the login view.
- * Nothing else in the scheduling code needs to change.
  */
 class AuthController
 {
@@ -20,24 +16,44 @@ class AuthController
         $this->users = new User($db);
     }
 
-    /** Send each role to the page it starts on. */
+    /** The landing page: the overview tile grid. */
     public function home(): void
+    {
+        $this->overview();
+    }
+
+    /**
+     * The overview tiles, which are just links to the pages that exist.
+     * Managers and employees get different sets of tiles.
+     */
+    public function overview(): void
     {
         if (user_id() === null) {
             redirect('/login');
         }
 
-        redirect(is_manager() ? '/calendar' : '/my-schedule');
+        $tiles = is_manager()
+            ? [
+                ['label' => 'CALENDAR', 'path' => '/calendar'],
+                ['label' => 'ASSIGN A SHIFT', 'path' => '/shift/new'],
+                ['label' => 'SHIFT POSTS', 'path' => '/posts'],
+            ]
+            : [
+                ['label' => 'MY SCHEDULE', 'path' => '/my-schedule'],
+                ['label' => 'OPEN SHIFTS', 'path' => '/open-shifts'],
+            ];
+
+        view('overview', ['tiles' => $tiles, 'shell' => 'overview'], 'Overview');
     }
 
     /** Show the sign-in form. */
     public function showLogin(): void
     {
         if (user_id() !== null) {
-            redirect(is_manager() ? '/calendar' : '/my-schedule');
+            redirect('/');
         }
 
-        view('auth/login', [], 'Sign in');
+        view('auth/login', ['shell' => 'auth'], 'Sign in');
     }
 
     /** Check the e-mail and password, then start the session. */
@@ -64,7 +80,7 @@ class AuthController
         $_SESSION['role']    = $user['role'];
         $_SESSION['name']    = $user['first_name'] . ' ' . $user['last_name'];
 
-        redirect($user['role'] === 'manager' ? '/calendar' : '/my-schedule');
+        redirect('/');
     }
 
     /** End the session. */

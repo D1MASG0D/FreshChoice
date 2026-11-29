@@ -6,6 +6,7 @@
             </a>
 
             <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="<?= url('/overview') ?>">Overview</a></li>
                 <?php if (is_manager()): ?>
                     <li class="nav-item"><a class="nav-link" href="<?= url('/calendar') ?>">Schedule</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url('/shift/new') ?>">Assign a shift</a></li>

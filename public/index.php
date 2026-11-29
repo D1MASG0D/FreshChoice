@@ -57,6 +57,7 @@ $key = $method . ' ' . $path;
  */
 $routes = [
     'GET /'              => ['AuthController', 'home', 'public'],
+    'GET /overview'      => ['AuthController', 'overview', 'any'],
     'GET /login'         => ['AuthController', 'showLogin', 'public'],
     'POST /login'        => ['AuthController', 'login', 'public'],
     'POST /logout'       => ['AuthController', 'logout', 'any'],
