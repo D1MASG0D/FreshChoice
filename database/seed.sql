@@ -3,10 +3,10 @@
 
 USE freshchoice_db;
 
-INSERT INTO store (name, address) VALUES
-('FreshChoice Flagship', 'Marktstraat 12, Eindhoven'),
-('FreshChoice Noord', 'Woenselse Markt 45, Eindhoven'),
-('FreshChoice Zuid', 'Stratumsedijk 88, Eindhoven');
+INSERT INTO store (name, address, min_staff) VALUES
+('FreshChoice Flagship', 'Marktstraat 12, Eindhoven',   3),
+('FreshChoice Noord',    'Woenselse Markt 45, Eindhoven', 2),
+('FreshChoice Zuid',     'Stratumsedijk 88, Eindhoven',   2);
 
 INSERT INTO user (store_id, role, first_name, last_name, email, phone_number, password_hash) VALUES
 (1, 'manager',  'Emma',    'de Vries',    'emma.manager@freshchoice.nl',       '+31610000001', '$2y$10$LfhkjKMO1eB4Ig9sXGqWQ.LJxh35nK0547Hms1Swh1zZwj6DA9lF2'),

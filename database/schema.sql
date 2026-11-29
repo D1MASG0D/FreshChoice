@@ -6,6 +6,7 @@ CREATE DATABASE IF NOT EXISTS freshchoice_db
 USE freshchoice_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS audit_log;
 DROP TABLE IF EXISTS shift_post;
 DROP TABLE IF EXISTS attendance;
 DROP TABLE IF EXISTS availability;
@@ -19,7 +20,10 @@ SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE store (
     store_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
-    address VARCHAR(100) NOT NULL
+    address VARCHAR(100) NOT NULL,
+    -- How many people the store wants scheduled on one day. The calendar
+    -- marks a day that falls below it.
+    min_staff TINYINT UNSIGNED NOT NULL DEFAULT 2
 );
 
 -- 2. USER
@@ -31,6 +35,8 @@ CREATE TABLE user (
     last_name VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     phone_number VARCHAR(20) NULL DEFAULT NULL,
+    -- Contracted hours per week, used for the coverage view.
+    contract_hours TINYINT UNSIGNED NOT NULL DEFAULT 16,
     password_hash VARCHAR(255) NOT NULL,
     FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE RESTRICT
 );
@@ -103,6 +109,8 @@ CREATE TABLE shift_post (
     shift_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
+    -- How many people the store still needs for this slot.
+    needed TINYINT UNSIGNED NOT NULL DEFAULT 1,
     posted_by INT UNSIGNED NOT NULL,
     claimed_by INT UNSIGNED NULL,
     status ENUM('open', 'claimed', 'cancelled') NOT NULL DEFAULT 'open',
@@ -113,4 +121,19 @@ CREATE TABLE shift_post (
     FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE CASCADE,
     FOREIGN KEY (posted_by) REFERENCES user(user_id) ON DELETE CASCADE,
     FOREIGN KEY (claimed_by) REFERENCES user(user_id) ON DELETE SET NULL
+);
+
+-- 8. AUDIT_LOG
+-- One row for every change made in the app, written in the same transaction
+-- as the change itself. table_name is the physical table that was touched.
+CREATE TABLE audit_log (
+    log_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    action VARCHAR(60) NOT NULL,
+    table_name VARCHAR(60) NOT NULL,
+    record_id INT UNSIGNED NOT NULL,
+    reason VARCHAR(255) NULL DEFAULT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_audit_created (created_at),
+    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );

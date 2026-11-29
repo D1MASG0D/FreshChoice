@@ -57,7 +57,7 @@ class ShiftPostController
         }
 
         $postId = $this->posts->create($values + ['created_by' => user_id()]);
-        (new AuditLog($this->db))->write(user_id(), 'shift post created', 'shift_posts', $postId);
+        (new AuditLog($this->db))->write(user_id(), 'shift post created', 'shift_post', $postId);
 
         flash('Open shift posted for ' . day_label($values['work_date']) . '.');
         redirect('/posts');

@@ -114,7 +114,7 @@ class ScheduleController
 
         $this->with_transaction(function () use ($id) {
             $this->shifts->delete($id);
-            (new AuditLog($this->db))->write(user_id(), 'shift deleted', 'shifts', $id, trim($_POST['reason'] ?? ''));
+            (new AuditLog($this->db))->write(user_id(), 'shift deleted', 'shift', $id, trim($_POST['reason'] ?? ''));
         });
 
         flash('Shift removed from ' . day_label($shift['work_date']) . '.');
@@ -203,7 +203,7 @@ class ScheduleController
                 $action   = 'shift created';
             }
 
-            (new AuditLog($this->db))->write(user_id(), $action, 'shifts', $recordId, $reason);
+            (new AuditLog($this->db))->write(user_id(), $action, 'shift', $recordId, $reason);
         });
 
         flash('Shift saved for ' . day_label($input['work_date']) . ', '

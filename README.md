@@ -61,7 +61,7 @@ There is no WebSocket server, so chat and alerts are polled every few seconds. D
 
 ## Planned application structure
 
-Nothing is built in this repository yet. The agreed layout keeps code out of the web root except for what the browser needs:
+The layout keeps code out of the web root except for what the browser needs:
 
 ```
 FreshChoice/

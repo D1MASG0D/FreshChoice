@@ -1,14 +1,14 @@
 <?php
 /**
- * The five checks that run before a shift is saved.
+ * The checks that run before a shift is saved.
  *
- * Three answers block the save (data that cannot be right) and three warn
+ * Two answers block the save (data that cannot be right) and three warn
  * (a judgement call the manager may override with a written reason):
  *
  *   1. overlap with another shift on the same day      -> blocks
  *   2. a second store on the same day                  -> blocks
  *   3. less than 11 hours of rest around the shift     -> warns
- *   4. the employee marked the day unavailable         -> warns
+ *   4. the employee has not marked that time available -> warns
  *   5. the store is left with too few people that day  -> warns
  */
 class ConflictChecker extends Model
@@ -91,16 +91,35 @@ class ConflictChecker extends Model
             }
         }
 
-        // 4. A day the employee marked as unavailable and a manager approved.
-        $unavailableDays = (int) $this->scalar(
-            "SELECT COUNT(*) FROM availability
-             WHERE user_id = :user AND work_date = :date
-               AND is_available = 0 AND status = 'approved'",
-            ['user' => $userId, 'date' => $date]
+        // 4. Availability is a weekly window: weekday 1 = Monday ... 7 = Sunday,
+        //    with the hours the employee said they can work on that weekday.
+        //    An approved window that covers this shift means the time was marked.
+        $weekday = (int) date('N', strtotime($date));
+
+        $windows = $this->row(
+            "SELECT COUNT(*) AS declared,
+                    COALESCE(SUM(start_time <= :start AND end_time >= :end), 0) AS covering
+             FROM availability
+             WHERE user_id = :user
+               AND weekday = :weekday
+               AND status = 'approved'",
+            [
+                'user'    => $userId,
+                'weekday' => $weekday,
+                'start'   => $shift['start_time'],
+                'end'     => $shift['end_time'],
+            ]
         );
 
-        if ($unavailableDays > 0) {
-            $warnings[] = 'The employee marked this day as unavailable.';
+        $declared = (int) ($windows['declared'] ?? 0);
+        $covering = (int) ($windows['covering'] ?? 0);
+
+        if ($covering === 0) {
+            $warnings[] = $declared === 0
+                ? 'The employee has not marked ' . day_label($date) . ' as a day they can work.'
+                : 'The employee has not marked '
+                    . hhmm($shift['start_time']) . '-' . hhmm($shift['end_time'])
+                    . ' on ' . day_label($date) . ' as available.';
         }
 
         // 5. Enough people in that store on that day.
