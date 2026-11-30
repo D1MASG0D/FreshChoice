@@ -4,14 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>FreshChoice Employee</title>
-
-    <!-- Connects the CSS and icons -->
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
-
 <body>
 
     <div class="phone dashboard">
@@ -20,7 +16,6 @@
 
             <div class="top-bar">
 
-                <!-- Hamburger menu -->
                 <button class="icon-button" onclick="openMenu()" aria-label="Open menu">
                     <i class="bi bi-list"></i>
                 </button>
@@ -30,15 +25,9 @@
                     <p>Employee</p>
                 </div>
 
-                <!-- Notification bell with a red dot -->
-                <a href="shift-alerts.html"
-                   class="icon-button notification-bell"
-                   aria-label="Notifications">
-
+                <a href="shift-alerts.html" class="icon-button notification-bell" aria-label="Notifications">
                     <i class="bi bi-bell"></i>
-
                     <span id="bellDot" hidden></span>
-
                 </a>
 
             </div>
@@ -49,7 +38,7 @@
                     <i class="bi bi-people-fill"></i>
                 </div>
 
-                <h3>Emma Clark</h3>
+                <h3 class="employee-name">Emma Clark</h3>
 
             </div>
 
@@ -65,18 +54,17 @@
                     <i class="bi bi-chevron-right"></i>
                 </a>
 
-                <!-- Disabled buttons are not connected yet -->
-                <button disabled>
+                <a href="day-off.html">
                     <i class="bi bi-calendar-plus"></i>
-                    Request a day off
+                    Request a Day Off
                     <i class="bi bi-chevron-right"></i>
-                </button>
+                </a>
 
-                <button disabled>
+                <a href="availability.html">
                     <i class="bi bi-clock"></i>
-                    Available
+                    My Availability
                     <i class="bi bi-chevron-right"></i>
-                </button>
+                </a>
 
             </div>
 
@@ -87,19 +75,16 @@
 
         </main>
 
-        <!-- Dark background behind the menu -->
         <div id="overlay" onclick="closeMenu()"></div>
 
         <aside id="sideMenu">
 
             <header class="menu-header">
-
                 <h1>FreshChoice</h1>
 
                 <button class="icon-button" onclick="closeMenu()" aria-label="Close menu">
                     <i class="bi bi-x-lg"></i>
                 </button>
-
             </header>
 
             <div class="menu-profile">
@@ -108,16 +93,22 @@
                     <i class="bi bi-person"></i>
                 </div>
 
-                <h3>Emma Clark</h3>
+                <h3 class="employee-name">Emma Clark</h3>
                 <p>Employee</p>
 
             </div>
 
-            <button class="menu-link" disabled>
+            <a href="personal-info.html" class="menu-link">
                 <i class="bi bi-person"></i>
                 Personal Information
                 <i class="bi bi-chevron-right"></i>
-            </button>
+            </a>
+
+            <a href="shift-alerts.html" class="menu-link">
+                <i class="bi bi-bell"></i>
+                Shift Alerts
+                <i class="bi bi-chevron-right"></i>
+            </a>
 
             <button class="menu-link red" onclick="logout()">
                 <i class="bi bi-box-arrow-right"></i>
@@ -128,7 +119,6 @@
 
     </div>
 
-    <!-- Connects the JavaScript -->
     <script src="script.js"></script>
 
 </body>

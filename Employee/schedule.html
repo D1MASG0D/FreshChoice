@@ -4,13 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>My Schedule</title>
-
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
-
 <body>
 
     <div class="phone">
@@ -18,13 +15,10 @@
         <header>
 
             <div class="page-heading">
-
                 <a href="index.html" aria-label="Back to dashboard">
                     <i class="bi bi-arrow-left"></i>
                 </a>
-
                 <h1>My Schedule</h1>
-
             </div>
 
             <div class="employee">
@@ -34,7 +28,7 @@
                 </div>
 
                 <div>
-                    <strong>Emma Clark</strong>
+                    <strong class="employee-name">Emma Clark</strong>
                     <p>My weekly shifts</p>
                 </div>
 
@@ -44,107 +38,34 @@
 
         <main class="page-content">
 
-            <!-- Selects the previous or next week -->
             <div class="week">
 
-                <button id="previousButton"
-                        onclick="previousWeek()"
-                        aria-label="Previous week">
-
+                <button id="previousButton" onclick="previousWeek()" aria-label="Previous week">
                     <i class="bi bi-chevron-left"></i>
-
                 </button>
 
-                <strong id="weekDate">
-                    7–13 December 2026
-                </strong>
+                <strong id="weekDate"></strong>
 
-                <button id="nextButton"
-                        onclick="nextWeek()"
-                        aria-label="Next week">
-
+                <button id="nextButton" onclick="nextWeek()" aria-label="Next week">
                     <i class="bi bi-chevron-right"></i>
-
                 </button>
 
             </div>
 
-            <!-- Weekly shifts -->
-            <div id="weeklyShifts">
-
-                <div class="shift">
-
-                    <div class="shift-time">
-
-                        <strong>
-                            <i class="bi bi-calendar-week"></i>
-                            Monday
-                        </strong>
-
-                        <strong>09:00–17:00</strong>
-
-                    </div>
-
-                    <span class="status">• Scheduled</span>
-
-                </div>
-
-                <div class="shift">
-
-                    <div class="shift-time">
-
-                        <strong>
-                            <i class="bi bi-calendar-week"></i>
-                            Wednesday
-                        </strong>
-
-                        <strong>12:00–20:00</strong>
-
-                    </div>
-
-                    <span class="status">• Scheduled</span>
-
-                </div>
-
-                <!-- This shift changes when a request is accepted -->
-                <div class="shift">
-
-                    <div class="shift-time">
-
-                        <strong>
-                            <i class="bi bi-calendar-week"></i>
-                            <span id="shiftDay">Friday</span>
-                        </strong>
-
-                        <strong id="shiftTime">
-                            09:00–17:00
-                        </strong>
-
-                    </div>
-
-                    <span class="status">• Scheduled</span>
-
-                </div>
-
-            </div>
+            <div id="weeklyShifts"></div>
 
             <p id="emptyWeek" hidden>
                 No shifts scheduled for this week.
             </p>
 
             <div class="total">
-
                 <span>Total Scheduled Hours:</span>
-
-                <strong id="totalHours">
-                    24 hours
-                </strong>
-
+                <strong id="totalHours"></strong>
             </div>
+
 
         </main>
 
-        <!-- Bottom navigation -->
         <footer>
 
             <a href="index.html">
@@ -157,15 +78,15 @@
                 Schedule
             </a>
 
-            <button disabled>
+            <a href="day-off.html">
                 <i class="bi bi-file-earmark-plus"></i>
                 Request
-            </button>
+            </a>
 
-            <button disabled>
+            <a href="personal-info.html">
                 <i class="bi bi-person"></i>
                 Account
-            </button>
+            </a>
 
         </footer>
 

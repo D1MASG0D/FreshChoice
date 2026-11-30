@@ -4,28 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Shift Alerts</title>
-
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
-
 <body>
 
     <div class="phone">
 
-        <header>
+        <header class="page-heading">
 
-            <div class="page-heading">
+            <a href="index.html" aria-label="Back to dashboard">
+                <i class="bi bi-arrow-left"></i>
+            </a>
 
-                <a href="index.html" aria-label="Back to dashboard">
-                    <i class="bi bi-arrow-left"></i>
-                </a>
-
-                <h1>Shift Alerts</h1>
-
-            </div>
+            <h1>Shift Alerts</h1>
 
         </header>
 
@@ -34,7 +27,6 @@
             <h2>Notifications</h2>
             <p>Stay updated on your shifts.</p>
 
-            <!-- Upcoming shift -->
             <div class="notification unread" id="notification1">
 
                 <i class="bi bi-calendar-week"></i>
@@ -49,18 +41,13 @@
 
             </div>
 
-            <!-- Shift reminder -->
             <div class="notification unread" id="notification2">
 
                 <i class="bi bi-bell"></i>
 
                 <div>
                     <h3>Shift Reminder</h3>
-
-                    <p id="reminderTime">
-                        Friday · 09:00–17:00
-                    </p>
-
+                    <p id="reminderTime">Friday · 09:00–17:00</p>
                     <p>Don't forget your upcoming shift.</p>
                 </div>
 
@@ -68,32 +55,21 @@
 
             </div>
 
-            <!-- New request from the manager -->
-            <a href="shift-change.html"
-               class="notification"
-               id="changeNotification">
+            <a href="shift-change.html" class="notification" id="changeNotification">
 
                 <i class="bi bi-calendar-check"></i>
 
                 <div>
-
                     <h3>Shift Change Request</h3>
-
-                    <p class="new-request">
-                        ● New request
-                    </p>
-
+                    <p class="new-request">● New request</p>
                     <p>Your manager proposed a shift change.</p>
-
                     <p>Tap to review and respond.</p>
-
                 </div>
 
                 <i class="bi bi-chevron-right"></i>
 
             </a>
 
-            <!-- Appears when there are no pending requests -->
             <p id="noRequests" hidden>
                 <i class="bi bi-check-circle"></i>
                 No new shift change requests.
@@ -103,33 +79,23 @@
                 Mark all as read
             </button>
 
-            <!-- Previous request history -->
-            <h2 class="history-title">
-                Previous Requests
-            </h2>
+            <h2 class="history-title">Previous Requests</h2>
 
-            <!-- The latest answered request appears here -->
             <div class="notification completed" id="latestRequest" hidden>
 
                 <i class="bi bi-calendar-check"></i>
 
                 <div>
-
                     <h3>Shift Change Request</h3>
-
                     <p>11 December 2026</p>
-
                     <p id="requestStatus"></p>
-
                     <p id="requestMessage"></p>
-
                 </div>
 
                 <i class="bi bi-lock"></i>
 
             </div>
 
-            <!-- Example of an older accepted request -->
             <div class="notification completed">
 
                 <i class="bi bi-check-circle"></i>
@@ -144,7 +110,6 @@
 
             </div>
 
-            <!-- Example of an older declined request -->
             <div class="notification completed">
 
                 <i class="bi bi-x-circle"></i>
