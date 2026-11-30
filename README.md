@@ -61,7 +61,7 @@ There is no WebSocket server, so chat and alerts are polled every few seconds. D
 
 ## Planned application structure
 
-Nothing is built in this repository yet. The agreed layout keeps code out of the web root except for what the browser needs:
+The layout keeps code out of the web root except for what the browser needs:
 
 ```
 FreshChoice/
@@ -80,17 +80,39 @@ FreshChoice/
 └── README.md
 ```
 
-## Running it locally
+## Database Setup (MariaDB / phpMyAdmin)
 
-The application is not in the repository yet, so there is nothing to run. When it lands, it will need:
+1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+2. Open **phpMyAdmin** (`http://localhost/phpmyadmin`).
+3. Import **`database/schema.sql`** first to create the `freshchoice_db` database and all 7 tables (`store`, `user`, `shift`, `request`, `availability`, `attendance`, `shift_post`).
+4. Select `freshchoice_db` in the left sidebar and import **`database/seed.sql`** to populate the 3 Eindhoven stores, 20 test accounts, and sample schedules.
+5. Verify that `db.php` points to `dbname=freshchoice_db` (default XAMPP credentials: user `root`, empty password `""`).
 
-1. Apache with PHP 8 and MariaDB — XAMPP, or any LAMP install.
-2. The project folder inside the web root, with `public/` as the document root.
-3. The schema imported through phpMyAdmin, and the credentials set in `config/db.php`.
+### Test Credentials
+All 20 seeded accounts share the password: **`Password123!`**
 
-## Status
+| Role | Name | Store | Email |
+| :--- | :--- | :--- | :--- |
+| Manager | Emma de Vries | FreshChoice Flagship | `emma.manager@freshchoice.nl` |
+| Manager | Liam van Dijk | FreshChoice Noord | `liam.manager@freshchoice.nl` |
+| Manager | Mila Smit | FreshChoice Zuid | `mila.manager@freshchoice.nl` |
+| Employee | Lucas Bakker | FreshChoice Flagship | `lucas@freshchoice.nl` |
+| Employee | Sophie Jansen | FreshChoice Noord | `sophie@freshchoice.nl` |
+| Employee | Noah Visser | FreshChoice Zuid | `noah@freshchoice.nl` |
 
-- Analysis: complete — problem, stakeholders, competitors, requirements and scope.
-- Advice: complete — Excel, a dashboard and a custom application compared, the custom application chosen.
-- Design: data flows, processes and the backend algorithms worked out; wireframes, ERD and the role matrix still open.
-- Implementation: not started.
+## Should haves (backend, sebi)
+
+| Feature | Where |
+| --- | --- |
+| Day-off requests (FR-02): no double requests for the same days | `RequestController`, `LeaveRequest` |
+| Availability (FR-09): no overlapping blocks on the same day | `RequestController`, `Availability` |
+| Approvals (FR-16): reject needs a reason, can't be reviewed twice, approving a day off turns that person's shifts into open shifts | `ReviewController` |
+| Password reset (FR-20): link by mail, works once, 60 minutes | `PasswordResetController`, `PasswordReset`, `/forgot` |
+| Group chat (FR-07): one group per store + a managers group, new messages every 5 s | `ChatController`, `Chat`, `public/js/chat.js`, `/chat` |
+| Shift change requests: manager proposes, employee accepts or declines, shift only moves on accept (conflict check runs again) | `ShiftChangeController`, `ShiftChange`, `/changes`, `/shift-changes` |
+
+**Database:** new import of `schema.sql` + `seed.sql` has everything. If you already have the database, run `database/migrations/002_should_haves.sql` once instead (safe to run twice).
+
+**Reset mails locally:** XAMPP has no mail server, so the mail (with the link) is written to `storage/mail.log`. On a real server set `MAIL_ENABLED` and `APP_HOST` in `config/config.php`.
+
+The manager page for sending shift change requests (`/changes`) is a basic version so the employee side can be tested; Person 3 can restyle or replace it.

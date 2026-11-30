@@ -1,0 +1,147 @@
+/* Login pages. Everything is under .auth-page so it doesn't touch other pages. */
+
+.auth-page {
+    margin: 0;
+    background-color: #ffffff;
+    color: #28752b;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.auth-page .auth-main {
+    width: 100%;
+    max-width: 600px;
+    margin: 20px auto 60px;
+    padding: 0 25px;
+    text-align: center;
+}
+
+/* text logo */
+.auth-page .auth-logo {
+    display: block;
+    margin: 0 auto 25px;
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 0.02em;
+    color: #153f30;
+}
+
+.auth-page .auth-logo span {
+    color: #7cc47f;
+}
+
+.auth-page h1 {
+    font-size: 48px;
+    font-weight: 400;
+    margin-bottom: 20px;
+}
+
+.auth-page .auth-subtitle {
+    font-size: 28px;
+    font-weight: 400;
+    margin-bottom: 70px;
+}
+
+.auth-page .auth-form {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.auth-page .form-group {
+    margin-bottom: 25px;
+}
+
+.auth-page label {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.auth-page input {
+    width: 100%;
+    height: 52px;
+    padding: 10px 12px;
+    font-size: 18px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #222222;
+    background-color: #eaf6e6;
+    border: 1px solid #28752b;
+    border-radius: 0;
+    outline: none;
+}
+
+.auth-page input:focus {
+    border-color: #153f30;
+}
+
+.auth-page button {
+    display: block;
+    width: 310px;
+    max-width: 100%;
+    height: 69px;
+    margin: 65px auto 0;
+    padding: 0;
+    border: 1px solid #28752b;
+    border-radius: 0;
+    background-color: #28752b;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 27px;
+    font-weight: normal;
+    text-align: center;
+    cursor: pointer;
+    appearance: none;
+}
+
+.auth-page button:hover {
+    background-color: #153f30;
+}
+
+/* Validation message */
+.auth-page .error-message {
+    color: #c62828;
+    font-size: 15px;
+    margin: 10px 0 0;
+    text-align: center;
+}
+
+.auth-page .auth-hint {
+    margin: 35px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #5a6b60;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .auth-page h1 {
+        font-size: 34px;
+    }
+
+    .auth-page .auth-subtitle {
+        font-size: 22px;
+        margin-bottom: 45px;
+    }
+
+    .auth-page label {
+        font-size: 20px;
+    }
+
+    .auth-page button {
+        height: 58px;
+        margin-top: 40px;
+        font-size: 22px;
+    }
+}
+
+.auth-page .info-message {
+    color: #28752b;
+    font-size: 15px;
+    margin: 10px 0 0;
+    text-align: center;
+}
+
+.auth-page .auth-hint a {
+    color: #28752b;
+}

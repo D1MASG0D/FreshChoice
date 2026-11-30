@@ -1,54 +1,88 @@
 <?php
-declare(strict_types=1);
-
-// Login and logout
-final class AuthController
+// Login, logout and the overview page. The login rules are in AuthService.
+class AuthController
 {
-    // Show the login page
-    public static function showLogin(PDO $pdo): void
+    private AuthService $auth;
+
+    public function __construct(PDO $db)
     {
-        if (Auth::check()) {
-            redirect(Auth::homePage());
-        }
-        render('auth/login', ['email' => '', 'error' => null, 'flashes' => take_flashes()]);
+        $this->auth = new AuthService($db);
     }
 
-    // Check the login form
-    public static function login(PDO $pdo): void
+    // Landing page
+    public function home(): void
     {
-        csrf_check();
+        $this->overview();
+    }
 
-        $email    = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
-        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-
-        $user = ($email !== '' && $password !== '' && strlen($password) <= 1024)
-            ? Auth::attempt($pdo, $email, $password)
-            : null;
-
-        if ($user === null) {
-
-            render('auth/login', [
-                'email'   => $email,
-                'error'   => 'Incorrect email or password.',
-                'flashes' => [],
-            ], 401);
-            return;
+    // Tiles are links, managers and employees get different ones
+    public function overview(): void
+    {
+        if (user_id() === null) {
+            redirect('/login');
         }
 
-        Auth::login($user);
-        redirect(Auth::homePage());
+        $tiles = is_manager()
+            ? [
+                ['label' => 'CALENDAR', 'path' => '/calendar'],
+                ['label' => 'ASSIGN A SHIFT', 'path' => '/shift/new'],
+                ['label' => 'SHIFT POSTS', 'path' => '/posts'],
+                ['label' => 'REVIEW REQUESTS', 'path' => '/review'],
+                ['label' => 'SHIFT CHANGES', 'path' => '/changes'],
+                ['label' => 'ACCOUNTS', 'path' => '/accounts'],
+                ['label' => 'CHAT', 'path' => '/chat'],
+            ]
+            : [
+                ['label' => 'MY SCHEDULE', 'path' => '/my-schedule'],
+                ['label' => 'OPEN SHIFTS', 'path' => '/open-shifts'],
+                ['label' => 'DAY OFF REQUESTS', 'path' => '/requests'],
+                ['label' => 'MY AVAILABILITY', 'path' => '/availability'],
+                ['label' => 'SHIFT CHANGES', 'path' => '/shift-changes'],
+                ['label' => 'CHAT', 'path' => '/chat'],
+            ];
+
+        view('overview', ['tiles' => $tiles, 'shell' => 'overview'], 'Overview');
+    }
+
+    // Show the login form
+    public function showLogin(): void
+    {
+        if (user_id() !== null) {
+            redirect('/');
+        }
+
+        view('auth/login', ['shell' => 'auth'], 'Sign in');
+    }
+
+    // Check e-mail and password, then go to the overview
+    public function login(): void
+    {
+        check_csrf();
+
+        $token = $_POST['csrf'] ?? null;
+
+        $result = $this->auth->login(
+            (string) ($_POST['email'] ?? ''),
+            (string) ($_POST['password'] ?? ''),
+            is_string($token) ? $token : null
+        );
+
+        if (! $result['success']) {
+            flash($result['error'], 'danger');
+            redirect('/login');
+        }
+
+        redirect('/');
     }
 
     // Log out
-    public static function logout(PDO $pdo): void
+    public function logout(): void
     {
-        if (!Auth::check()) {
-            redirect('login');
-        }
-        csrf_check();
-        Auth::logout();
-        session_start();
-        flash('success', 'You have been logged out.');
-        redirect('login');
+        check_csrf();
+
+        $_SESSION = [];
+        session_destroy();
+
+        redirect('/login');
     }
 }

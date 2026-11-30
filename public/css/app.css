@@ -1,0 +1,99 @@
+/* Theme colours (Niya's design), Bootstrap reads them from these variables */
+
+:root,
+[data-bs-theme="light"] {
+    --bs-primary: #28752b;
+    --bs-primary-rgb: 40, 117, 43;
+    --bs-success: #28752b;
+    --bs-success-rgb: 40, 117, 43;
+    --bs-link-color: #28752b;
+    --bs-link-color-rgb: 40, 117, 43;
+    --bs-link-hover-color: #153f30;
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #28752b;
+    --bs-border-color: #cfe4cd;
+    --bs-border-radius: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.navbar-brand {
+    letter-spacing: 0.02em;
+}
+
+/* The weekly grid: one column per day, shifts stacked inside. */
+.calendar-table th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #5a6b60;
+}
+
+.calendar-table td {
+    vertical-align: top;
+    min-width: 150px;
+    height: 160px;
+}
+
+.shift-card {
+    font-size: 0.85rem;
+    border-left: 4px solid var(--bs-primary);
+}
+
+.shift-card .shift-time {
+    font-weight: 600;
+    color: var(--bs-primary);
+}
+
+.shift-card .shift-store {
+    color: #5a6b60;
+    font-size: 0.78rem;
+}
+
+/* The staff schedule and open shift cards. */
+.day-card {
+    border-left: 4px solid var(--bs-primary);
+}
+
+/* Print the roster without the navigation. */
+@media print {
+    .navbar,
+    .btn,
+    .fc-button,
+    .week-nav {
+        display: none !important;
+    }
+}
+
+/* chat */
+.chat-box {
+    height: 420px;
+    overflow-y: auto;
+    background: #f7faf6;
+}
+
+.chat-msg {
+    max-width: 75%;
+    margin-bottom: .75rem;
+    padding: .5rem .75rem;
+    border: 1px solid #e3ece1;
+    border-radius: .5rem;
+    background: #fff;
+}
+
+.chat-msg.mine {
+    margin-left: auto;
+    background: #e6f4e3;
+}
+
+.chat-meta {
+    font-size: .75rem;
+    color: #5a6b60;
+}
+
+.chat-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
