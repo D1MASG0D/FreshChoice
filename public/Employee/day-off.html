@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request a Day Off</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
+
+    <div class="phone">
+        <header class="page-heading">
+            <a href="index.html" aria-label="Back to dashboard">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h1>Request a Day Off</h1>
+        </header>
+
+        <main class="page-content">
+            <form id="dayofffrom" class="employee-form">
+
+                <h3>Select Your Shift</h3>
+
+                <div id="shiftoptions"></div>
+
+                <label for="reason">Reason for Request</label>
+
+                <select id="reason" name="reason" required>
+                    <option value="">Select a reason</option>
+                    <option value="personal">Personal reasons</option>
+                    <option value="sick">Sick</option>
+                    <option value="family">Family reasons</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <label for="details">Extra Details (Optional)</label>
+
+                <textarea id="details" name="details"
+                    placeholder="Add extra details..."></textarea>
+
+                <button type="submit" class="green-button">
+                    Send Request
+                </button>
+
+                <p id="dayOffMessage" class="form-message" role="status"></p>
+
+            </form>
+
+            <h2 class="history-title">My Requests</h2>
+            <div id="dayOffHistory"></div>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

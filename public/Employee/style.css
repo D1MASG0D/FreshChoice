@@ -1,0 +1,371 @@
+
+body{
+    margin:0;
+    background-color:white;
+    color:#267326;
+    font-family:Arial;
+}
+
+h1{
+    font-size:22px;
+    margin:0;
+}
+
+h2{
+    font-size:19px;
+}
+
+h3{
+    font-size:16px;
+}
+
+p{
+    font-size:14px;
+}
+
+a{
+    color:inherit;
+    text-decoration:none;
+}
+
+button{
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:0.5;
+}
+
+[hidden]{
+    display:none !important;
+}
+
+.phone{
+    min-height:100vh;
+}
+
+/* Header */
+
+header{
+    background-color:#163B2D;
+    color:white;
+    padding:20px;
+}
+
+.top-bar, .menu-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.brand{
+    text-align:center;
+}
+
+.icon-button{
+    background:none;
+    border:none;
+    color:white;
+    font-size:25px;
+}
+
+.page-heading{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+/* Dashboard */
+
+.dashboard{
+    background-color:#E8F3E1;
+}
+
+.dashboard-main, .page-content{
+    padding:20px;
+    max-width:600px;
+    margin:auto;
+}
+
+.dashboard-profile, .employee{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-top:20px;
+}
+
+.profile-icon, .avatar, .large-avatar{
+    background-color:#D2E5CA;
+    color:#163B2D;
+    padding:20px;
+    border-radius:50%;
+    font-size:25px;
+    text-align:center;
+}
+
+.navigation a, .menu-link{
+    display:block;
+    background-color:white;
+    padding:18px;
+    border:1px solid #B0CFA0;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+.bi-chevron-right{
+    float:right;
+}
+
+/* Buttons */
+
+.green-button, .outline-button, .logout{
+    width:100%;
+    padding:12px;
+    border:1px solid #267326;
+    border-radius:8px;
+    margin-top:15px;
+}
+
+.green-button{
+    background-color:#267326;
+    color:white;
+}
+
+.outline-button, .logout{
+    background-color:white;
+    color:#267326;
+}
+
+.response-buttons{
+    display:flex;
+    gap:10px;
+}
+
+/* Notification bell */
+
+.notification-bell{
+    position:relative;
+}
+
+#bellDot{
+    background-color:red;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    position:absolute;
+    top:0;
+    right:0;
+}
+
+/* Menu */
+
+#overlay{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background-color:rgba(0,0,0,0.3);
+    z-index:1;
+}
+
+#overlay.open{
+    display:block;
+}
+
+#sideMenu{
+    background-color:#E8F3E1;
+    position:fixed;
+    top:0;
+    left:-100%;
+    width:80%;
+    max-width:350px;
+    height:100%;
+    z-index:2;
+    transition:0.3s;
+    visibility:hidden;
+    overflow-y:auto;
+}
+
+#sideMenu.open{
+    left:0;
+    visibility:visible;
+}
+
+.menu-profile, .personal-profile{
+    text-align:center;
+    padding:20px;
+}
+
+.large-avatar{
+    width:40px;
+    margin:auto;
+}
+
+.menu-link{
+    margin:15px;
+    color:#267326;
+}
+
+button.menu-link{
+    width:85%;
+}
+
+/* Schedule */
+
+.week, .shift-time, .total{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.week, .total{
+    background-color:#E8F3E1;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:8px;
+}
+
+.week button{
+    background:none;
+    border:none;
+    color:#267326;
+}
+
+.shift, .notification, .current-shift,
+.proposed-shift, .information{
+    border:1px solid #B0CFA0;
+    border-radius:10px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+.status{
+    background-color:#E8F3E1;
+    padding:5px;
+    border-radius:5px;
+    display:inline-block;
+    margin-top:10px;
+    font-size:12px;
+}
+
+/* Bottom menu */
+
+footer{
+    display:flex;
+    border-top:1px solid #B0CFA0;
+    padding:15px 0;
+}
+
+footer a{
+    width:25%;
+    text-align:center;
+    font-size:12px;
+}
+
+footer i{
+    display:block;
+    font-size:22px;
+}
+
+.active{
+    font-weight:bold;
+}
+
+/* Shift alerts */
+
+.notification{
+    display:flex;
+    gap:10px;
+}
+
+.notification div{
+    width:100%;
+    min-width:0;
+}
+
+.unread{
+    background-color:#E8F3E1;
+}
+
+.dot{
+    background-color:green;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    flex-shrink:0;
+}
+
+.completed{
+    background-color:#F5F5F5;
+    opacity:0.7;
+}
+
+.red, .declined, .new-request{
+    color:red;
+}
+
+.accepted{
+    color:green;
+}
+
+.proposed-shift{
+    background-color:#FFF0D9;
+    color:#8A4B08;
+}
+
+.history-title{
+    margin-top:30px;
+}
+
+/* Day off and availability */
+
+label{
+    display:block;
+    margin-top:10px;
+    margin-bottom:10px;
+}
+
+select, textarea{
+    width:100%;
+    padding:10px;
+    border:1px solid #B0CFA0;
+    border-radius:8px;
+    box-sizing:border-box;
+}
+
+textarea{
+    height:100px;
+}
+
+input{
+    accent-color:green;
+}
+
+.shift-option, .availability-day{
+    background-color:#E8F3E1;
+    padding:15px;
+    border:1px solid #B0CFA0;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+
+.time-fields input{
+    display:block;
+    padding:10px;
+    border:1px solid #B0CFA0;
+    border-radius:8px;
+}
+
+.form-message{
+    font-weight:bold;
+}
+
+/* Personal information */
+
+.info-row{
+    padding:10px;
+    border-bottom:1px solid #B0CFA0;
+    overflow-wrap:break-word;
+}
