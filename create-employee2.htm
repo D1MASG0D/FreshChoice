@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create employee account</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="create-employee2.css">
+</head>
+<body>
+
+  <header class="page-header">
+    <a href="../Manager Overview/overview2.htm" class="back-button" aria-label="Back to overview">
+      &#8592;
+    </a>
+    <h1>CREATE EMPLOYEE ACCOUNT</h1>
+  </header>
+
+  <div class="layout">
+
+    <!-- Navigation menu: replace the "#" links with your real pages -->
+    <nav class="sidebar" aria-label="Main navigation">
+      <ul>
+        <li>
+          <a href="../Manager account/manager-account.htm">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <span>Manager account</span>
+          </a>
+        </li>
+        <li>
+          <a href="../Notifications/notifications.htm">
+            <span class="icon-wrap">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="badge" aria-label="2 new notifications">2</span>
+            </span>
+            <span>Notifications</span>
+          </a>
+        </li>
+        <li>
+          <a href="../Calendar/calendar.htm">
+            <i class="bi bi-calendar" aria-hidden="true"></i>
+            <span>Calendar</span>
+          </a>
+        </li>
+        <li>
+          <a href="../Employee requests/requests.htm">
+            <i class="bi bi-file-earmark-check" aria-hidden="true"></i>
+            <span>Requests</span>
+          </a>
+        </li>
+        <li>
+          <a href="../Statistics/statistics.htm">
+            <i class="bi bi-bar-chart" aria-hidden="true"></i>
+            <span>Statistics</span>
+          </a>
+        </li>
+        <li>
+          <a href="../Employee account creation/create-employee2.htm" aria-current="page">
+            <i class="bi bi-person-add" aria-hidden="true"></i>
+            <span>Create employee account</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <form id="employeeForm">
+
+        <!-- Personal information -->
+        <section class="form-section" aria-labelledby="personal-title">
+          <h2 class="section-title" id="personal-title">Personal Information:</h2>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="first-name">First Name:</label>
+              <div class="control">
+                <input type="text" id="first-name" name="firstName" autocomplete="given-name" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="last-name">Last Name:</label>
+              <div class="control">
+                <input type="text" id="last-name" name="lastName" autocomplete="family-name" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="email">Email Address:</label>
+              <div class="control">
+                <input type="email" id="email" name="email" autocomplete="email" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone number:</label>
+              <div class="control">
+                <input type="tel" id="phone" name="phone" autocomplete="tel" required>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Employment information -->
+        <section class="form-section" aria-labelledby="employment-title">
+          <h2 class="section-title" id="employment-title">Employment Information:</h2>
+
+          <div class="field">
+            <label for="employee-id">Employee ID:</label>
+            <div class="control">
+              <input type="text" id="employee-id" name="employeeId" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="store">Assigned store:</label>
+            <div class="control">
+              <select id="store" name="store" required>
+                <option value="" disabled selected>Select a store</option>
+                <option value="FreshChoice Flagship">FreshChoice Flagship</option>
+                <option value="FreshChoice Noord">FreshChoice Noord</option>
+                <option value="FreshChoice Zuid">FreshChoice Zuid</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="start-date">Start date:</label>
+            <div class="control">
+              <input type="date" id="start-date" name="startDate" required>
+            </div>
+          </div>
+        </section>
+
+        <!-- Password -->
+        <section class="form-section form-section--passwords" aria-label="Password">
+          <div class="field field--wide">
+            <label for="password">Password:</label>
+            <div class="control">
+              <input type="password" id="password" name="password" autocomplete="new-password" required>
+            </div>
+          </div>
+
+          <div class="field field--wide">
+            <label for="password-repeat">Repeat Password:</label>
+            <div class="control">
+              <input type="password" id="password-repeat" name="passwordRepeat" autocomplete="new-password" required>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="save-button">SAVE</button>
+          </div>
+          <p id="formMessage" class="form-message" role="status"></p>
+        </section>
+
+      </form>
+    </main>
+  </div>
+
+  <script src="create-employee2.js"></script>
+</body>
+</html>

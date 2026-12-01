@@ -1,0 +1,284 @@
+/* ---------- Design tokens (taken from the mockup) ---------- */
+:root {
+  --green-900: #17402d;   /* header, headings, icons */
+  --green-700: #2e7d32;   /* labels, borders, buttons */
+  --green-100: #eaf5e4;   /* sidebar + input background */
+  --pill-bg: #c8dcc9;     /* title pill + avatar */
+  --pill-border: #9fc09f;
+  --white: #ffffff;
+
+  --header-h: 112px;
+  --sidebar-w: 208px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--green-700);
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ---------- Header ---------- */
+.page-header {
+  height: var(--header-h);
+  background: var(--green-900);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 5.5rem;
+  padding: 0 2rem 0 5rem;
+  flex-shrink: 0;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.back-button {
+  color: var(--white);
+  text-decoration: none;
+  font-size: 2.6rem;
+  line-height: 1;
+  padding: 0.2rem 0.5rem;
+  border-radius: 8px;
+}
+
+.back-button:hover { background: rgba(255, 255, 255, 0.12); }
+.back-button:focus-visible { outline: 3px solid var(--pill-border); outline-offset: 2px; }
+
+/* ---------- Layout ---------- */
+.layout {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+}
+
+/* ---------- Sidebar navigation ---------- */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--green-100);
+  border-right: 2px solid var(--green-700);
+  padding: 0.5rem 0.25rem 1rem;
+}
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.55rem 0.4rem;
+  color: var(--green-700);
+  text-decoration: none;
+  text-align: center;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-radius: 10px;
+}
+
+.sidebar a i {
+  font-size: 2.8rem;
+  line-height: 1;
+  color: var(--green-900);
+}
+
+.sidebar a:hover,
+.sidebar a[aria-current="page"] {
+  background: var(--pill-bg);
+}
+
+.sidebar a:focus-visible { outline: 3px solid var(--green-700); outline-offset: -3px; }
+
+.icon-wrap { position: relative; display: inline-block; }
+
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -12px;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--green-900);
+  font-size: 0.8rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+/* ---------- Main content ---------- */
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 5rem 3rem 3rem;
+}
+
+.account {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2.2rem;
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+/* Profile (avatar, name, role) */
+.profile {
+  flex: 0 0 13rem;
+  text-align: center;
+  padding-top: 2rem;
+}
+
+.avatar {
+  width: 12.2rem;
+  height: 12.2rem;
+  margin: 0 auto 1.4rem;
+  display: grid;
+  place-items: center;
+  background: var(--pill-bg);
+  border: 1px solid var(--green-900);
+  border-radius: 50%;
+  color: var(--green-900);
+  font-size: 3.2rem;
+  font-weight: 500;
+}
+
+.profile-name {
+  margin: 0 0 0.9rem;
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.profile-role {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+/* Personal information card */
+.info-card {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem 2rem 2.2rem 2rem;
+  border: 2px solid var(--green-900);
+  border-radius: 28px;
+}
+
+.section-title {
+  display: inline-block;
+  margin: 0 0 1.6rem;
+  padding: 0.25rem 0.8rem;
+  background: var(--pill-bg);
+  border: 3px solid var(--pill-border);
+  border-radius: 999px;
+  color: var(--green-900);
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  column-gap: 4.5rem;
+  row-gap: 1.2rem;
+}
+
+.info-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.info-field label {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--green-900);
+  background: var(--green-100);
+  border: 2px solid var(--green-700);
+  border-radius: 999px;
+}
+
+input:focus-visible {
+  outline: 3px solid var(--pill-border);
+  outline-offset: 1px;
+}
+
+/* ---------- Log out button ---------- */
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 3.2rem;
+}
+
+.logout-button {
+  min-width: 17rem;
+  height: 3.6rem;
+  font: inherit;
+  font-size: 1.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--white);
+  background: var(--green-700);
+  border: 3px solid var(--green-900);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.logout-button:hover { background: #266b2a; }
+.logout-button:focus-visible { outline: 3px solid var(--pill-border); outline-offset: 3px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .content { padding: 2rem 1.25rem; }
+
+  .account { flex-direction: column; align-items: stretch; }
+
+  .profile { flex: none; padding-top: 0; }
+
+  .info-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .page-header { gap: 1rem; padding: 0 1rem; height: 84px; }
+
+  .layout { flex-direction: column; }
+
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 2px solid var(--green-700);
+    overflow-x: auto;
+    padding: 0.25rem;
+  }
+
+  .sidebar ul { display: flex; gap: 0.25rem; }
+  .sidebar li { flex: 0 0 auto; width: 6.5rem; }
+  .sidebar a i { font-size: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
