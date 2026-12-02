@@ -35,11 +35,14 @@ class ChatController
             'group'    => $this->chat->find_group($groupId),
             'messages' => $this->chat->latest($groupId),
         ];
-        if (! is_manager()) {
+        if (is_manager()) {
+            $data['shell']   = 'niya';
+            $data['niyaCss'] = 'requests.css';
+        } else {
             $data['shell'] = 'employee';
         }
 
-        view($viewName, $data, 'Chat');
+        view($viewName, $data, 'Group chat');
     }
 
     public function send(): void
