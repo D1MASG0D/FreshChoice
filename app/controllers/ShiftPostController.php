@@ -63,6 +63,41 @@ class ShiftPostController
         redirect('/posts');
     }
 
+    /** Ask for cover on an existing shift: broadcasts it to Open Shifts for the store. */
+    public function postCover(): void
+    {
+        check_csrf();
+
+        $shiftId = (int) ($_POST['shift_id'] ?? 0);
+        $shifts  = new Shift($this->db);
+        $shift   = $shifts->find($shiftId);
+
+        if ($shift === null) {
+            flash('That shift does not exist any more.', 'danger');
+            redirect('/calendar');
+        }
+
+        if ($this->posts->find_by_shift($shiftId) !== null) {
+            flash('That shift is already posted for cover.', 'info');
+            redirect('/shift/edit?id=' . $shiftId);
+        }
+
+        $postId = $this->posts->create([
+            'shift_id'   => $shiftId,
+            'store_id'   => (int) $shift['store_id'],
+            'work_date'  => $shift['work_date'],
+            'start_time' => $shift['start_time'],
+            'end_time'   => $shift['end_time'],
+            'needed'     => 1,
+            'created_by' => user_id(),
+        ]);
+
+        (new AuditLog($this->db))->write(user_id(), 'cover requested', 'shift_post', $postId);
+
+        flash('Posted for cover: employees in this store can now claim ' . day_label($shift['work_date']) . '.');
+        redirect('/shift/edit?id=' . $shiftId);
+    }
+
     /** Staff page: open posts for the employee's own store. */
     public function index(): void
     {

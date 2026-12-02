@@ -100,6 +100,21 @@ $label  = $isEdit ? 'Change this shift' : 'Assign a shift';
         </div>
 
         <?php if ($isEdit): ?>
+            <div class="card border-success-subtle mt-3">
+                <div class="card-body">
+                    <h2 class="h6 text-success">Ask for cover</h2>
+                    <p class="small text-muted mb-2">
+                        Broadcast this shift to Open Shifts so another employee in the same store can take it over.
+                    </p>
+                    <form method="post" action="<?= url('/shift/cover') ?>"
+                          onsubmit="return confirm('Post this shift to Open Shifts so another employee can claim it?');">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="shift_id" value="<?= (int) $shiftId ?>">
+                        <button class="btn btn-outline-success btn-sm" type="submit">Post for cover</button>
+                    </form>
+                </div>
+            </div>
+
             <div class="card border-danger-subtle mt-3">
                 <div class="card-body">
                     <h2 class="h6 text-danger">Remove this shift</h2>

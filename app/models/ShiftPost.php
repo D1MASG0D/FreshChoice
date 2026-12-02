@@ -47,6 +47,19 @@ class ShiftPost extends Model
         );
     }
 
+    /** The open cover post for one shift, if the manager already asked for cover. */
+    public function find_by_shift(int $shiftId): ?array
+    {
+        return $this->row(
+            "SELECT post_id AS id, shift_id, store_id, shift_date AS work_date,
+                    start_time, end_time, needed, status
+             FROM shift_post
+             WHERE shift_id = :shift AND status = 'open'
+             LIMIT 1",
+            ['shift' => $shiftId]
+        );
+    }
+
     /** Insert a post and return its new id. */
     public function create(array $post): int
     {

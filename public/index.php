@@ -85,8 +85,9 @@ $routes = [
     'POST /shift/suggest'     => ['ScheduleController', 'suggest', 'manager'],
     'GET /shift/suggest-json' => ['ScheduleController', 'suggestJson', 'manager'],
     'POST /shift/save'        => ['ScheduleController', 'store', 'manager'],
-    'GET /shift/edit'    => ['ScheduleController', 'edit', 'manager'],
-    'POST /shift/delete' => ['ScheduleController', 'destroy', 'manager'],
+    'GET /shift/edit'         => ['ScheduleController', 'edit', 'manager'],
+    'POST /shift/cover'       => ['ShiftPostController', 'postCover', 'manager'],
+    'POST /shift/delete'      => ['ScheduleController', 'destroy', 'manager'],
 
     'GET /posts'         => ['ShiftPostController', 'create', 'manager'],
     'POST /posts/save'   => ['ShiftPostController', 'store', 'manager'],
