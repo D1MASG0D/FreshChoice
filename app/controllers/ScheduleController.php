@@ -114,7 +114,7 @@ class ScheduleController
 
         $this->with_transaction(function () use ($id) {
             $this->shifts->delete($id);
-            (new AuditLog($this->db))->write(user_id(), 'shift deleted', 'shifts', $id, trim($_POST['reason'] ?? ''));
+            (new AuditLog($this->db))->write(user_id(), 'shift deleted', 'shift', $id, trim($_POST['reason'] ?? ''));
         });
 
         flash('Shift removed from ' . day_label($shift['work_date']) . '.');
@@ -135,10 +135,15 @@ class ScheduleController
             $totalHours += (strtotime($shift['end_time']) - strtotime($shift['start_time'])) / 3600;
         }
 
+        // FR-17: the same page shows what the contract asks for that week.
+        $user     = $this->users->find(user_id());
+        $contract = (float) ($user['contract_hours'] ?? 0);
+
         view('staff/schedule', [
-            'days'       => week_days($monday),
-            'shifts'     => $shifts,
-            'totalHours' => $totalHours,
+            'days'          => week_days($monday),
+            'shifts'        => $shifts,
+            'totalHours'    => $totalHours,
+            'contractHours' => $contract,
             'previous'   => date('Y-m-d', strtotime($monday . ' -7 days')),
             'next'       => date('Y-m-d', strtotime($monday . ' +7 days')),
         ], 'My schedule');
@@ -203,7 +208,7 @@ class ScheduleController
                 $action   = 'shift created';
             }
 
-            (new AuditLog($this->db))->write(user_id(), $action, 'shifts', $recordId, $reason);
+            (new AuditLog($this->db))->write(user_id(), $action, 'shift', $recordId, $reason);
         });
 
         flash('Shift saved for ' . day_label($input['work_date']) . ', '
@@ -282,23 +287,7 @@ class ScheduleController
      */
     private function requested_week(): string
     {
-        $requested = trim($_GET['week'] ?? '');
-        $monday = $requested !== '' && strtotime($requested) !== false
-            ? monday_of($requested)
-            : monday_of('today');
-
-        $firstMonday = monday_of('today');
-        $lastMonday  = date('Y-m-d', strtotime($firstMonday . ' +' . MAX_WEEKS_AHEAD . ' weeks'));
-
-        if ($monday < $firstMonday) {
-            return $firstMonday;
-        }
-
-        if ($monday > $lastMonday) {
-            return $lastMonday;
-        }
-
-        return $monday;
+        return planning_week();
     }
 
     /**

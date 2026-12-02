@@ -132,10 +132,42 @@ function week_days(string $monday): array
     return $days;
 }
 
+/**
+ * The Monday a page asked for (?week=...), snapped to a Monday and kept
+ * inside the planning window. Shared by the schedule, hours and alert pages.
+ */
+function planning_week(): string
+{
+    $requested = trim($_GET['week'] ?? '');
+    $monday = $requested !== '' && strtotime($requested) !== false
+        ? monday_of($requested)
+        : monday_of('today');
+
+    $firstMonday = monday_of('today');
+    $lastMonday  = date('Y-m-d', strtotime($firstMonday . ' +' . MAX_WEEKS_AHEAD . ' weeks'));
+
+    if ($monday < $firstMonday) {
+        return $firstMonday;
+    }
+
+    if ($monday > $lastMonday) {
+        return $lastMonday;
+    }
+
+    return $monday;
+}
+
 /** "Mon 24 Nov" for a date column heading. */
 function day_label(string $date): string
 {
     return (new DateTimeImmutable($date))->format('D j M');
+}
+
+/** Arda's availability table stores 1-7, Monday first. */
+function weekday_label(int $weekday): string
+{
+    return ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][$weekday - 1]
+        ?? 'Day ' . $weekday;
 }
 
 /**

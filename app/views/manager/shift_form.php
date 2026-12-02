@@ -86,16 +86,18 @@ $label  = $isEdit ? 'Change this shift' : 'Assign a shift';
                 <div class="card-body">
                     <h2 class="h6 mb-2">Need cover for this shift?</h2>
 
-                    <?php if ($cover !== null): ?>
+                    <?php if (($cover ?? null) !== null): ?>
                         <p class="text-muted small mb-0">
-                            This shift is posted as an open shift, so everybody in the store can claim it.
-                            The first employee to claim it takes the shift over — there is no approval step.
+                            This shift is posted for cover on <?= e(day_label($cover['work_date'])) ?>.
+                            Everyone in the store can claim it; the first colleague who does
+                            takes the shift over.
                         </p>
                     <?php else: ?>
                         <p class="text-muted small">
-                            Post it to everybody in the store instead of picking a name.
-                            The first employee to claim it takes this shift over.
+                            Broadcast this shift to the store. It stays on the schedule until a
+                            colleague claims it.
                         </p>
+
                         <form method="post" action="<?= url('/posts/cover') ?>">
                             <?= csrf_field() ?>
                             <input type="hidden" name="shift_id" value="<?= (int) $shiftId ?>">

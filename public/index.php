@@ -24,12 +24,29 @@ require __DIR__ . '/../config/db.php';
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
+// Fatima's security helpers and services. Security::sendHeaders() adds the
+// X-Frame-Options / nosniff / no-store headers to every page.
+require BASE_PATH . '/app/Security/Security.php';
+require BASE_PATH . '/app/Security/AccessControl.php';
+foreach (glob(BASE_PATH . '/app/Services/*.php') as $file) {
+    require $file;
+}
+
+Security::sendHeaders();
+
 require BASE_PATH . '/app/core/Model.php';
 foreach (glob(BASE_PATH . '/app/models/*.php') as $file) {
     require $file;
 }
 foreach (glob(BASE_PATH . '/app/controllers/*.php') as $file) {
     require $file;
+}
+
+// Sessions that started before store_id was stored still need it: the review
+// and account services compare it with the row they are asked to act on.
+if (user_id() !== null && ! isset($_SESSION['store_id'])) {
+    $signedIn = (new User(db()))->find(user_id());
+    $_SESSION['store_id'] = (int) ($signedIn['store_id'] ?? 0);
 }
 
 // Work out which page was asked for.
@@ -57,6 +74,7 @@ $key = $method . ' ' . $path;
  */
 $routes = [
     'GET /'              => ['AuthController', 'home', 'public'],
+    'GET /overview'      => ['AuthController', 'overview', 'any'],
     'GET /login'         => ['AuthController', 'showLogin', 'public'],
     'POST /login'        => ['AuthController', 'login', 'public'],
     'POST /logout'       => ['AuthController', 'logout', 'any'],
@@ -71,10 +89,12 @@ $routes = [
     'POST /posts/save'   => ['ShiftPostController', 'store', 'manager'],
     'POST /posts/cover'  => ['ShiftPostController', 'postCover', 'manager'],
 
+    // FR-17 (contract hours) and FR-18/19 (scheduling alerts).
+    'GET /hours'         => ['HoursController', 'index', 'manager'],
+    'GET /alerts'        => ['AlertsController', 'index', 'manager'],
+
     'GET /my-schedule'   => ['ScheduleController', 'mySchedule', 'employee'],
     'GET /open-shifts'   => ['ShiftPostController', 'index', 'employee'],
-<<<<<<< Updated upstream
-=======
     'POST /open-shifts/claim' => ['ShiftPostController', 'claim', 'employee'],
 
     // An employee asks; a manager answers.
@@ -92,7 +112,6 @@ $routes = [
     'POST /accounts/reset'  => ['AccountController', 'resetPassword', 'manager'],
     'GET /password'         => ['AccountController', 'password', 'any'],
     'POST /password/save'   => ['AccountController', 'changePassword', 'any'],
->>>>>>> Stashed changes
 ];
 
 if (! isset($routes[$key])) {

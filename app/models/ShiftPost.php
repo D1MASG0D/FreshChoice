@@ -1,9 +1,5 @@
 <?php
 /**
-<<<<<<< Updated upstream
- * Shifts with no employee yet (table: shift_posts).
- * Managers post them; employees see the open ones for their own store.
-=======
  * Shifts that employees can claim (table: shift_post).
  *
  * Two kinds live here:
@@ -15,7 +11,6 @@
  *
  * needed counts the places still free, so it goes down by one on every
  * claim and the post closes when it reaches zero.
->>>>>>> Stashed changes
  */
 class ShiftPost extends Model
 {
@@ -23,12 +18,6 @@ class ShiftPost extends Model
     public function all(): array
     {
         return $this->rows(
-<<<<<<< Updated upstream
-            'SELECT p.*, s.name AS store_name
-             FROM shift_posts p
-             JOIN stores s ON s.id = p.store_id
-             ORDER BY p.work_date, p.start_time'
-=======
             "SELECT p.post_id AS id, p.shift_id, p.store_id, p.shift_date AS work_date,
                     p.start_time, p.end_time, p.needed, p.status, p.claimed_by,
                     p.posted_by AS created_by, s.name AS store_name,
@@ -37,7 +26,6 @@ class ShiftPost extends Model
              JOIN store s ON s.store_id = p.store_id
              LEFT JOIN user c ON c.user_id = p.claimed_by
              ORDER BY p.shift_date, p.start_time"
->>>>>>> Stashed changes
         );
     }
 
@@ -45,21 +33,40 @@ class ShiftPost extends Model
     public function open_for_store(int $storeId): array
     {
         return $this->rows(
-<<<<<<< Updated upstream
-            "SELECT p.*, s.name AS store_name
-             FROM shift_posts p
-             JOIN stores s ON s.id = p.store_id
-=======
             "SELECT p.post_id AS id, p.shift_id, p.store_id, p.shift_date AS work_date,
                     p.start_time, p.end_time, p.needed, p.status,
                     p.posted_by AS created_by, s.name AS store_name
              FROM shift_post p
              JOIN store s ON s.store_id = p.store_id
->>>>>>> Stashed changes
              WHERE p.store_id = :store AND p.status = 'open'
-             ORDER BY p.work_date, p.start_time",
+             ORDER BY p.shift_date, p.start_time",
             ['store' => $storeId]
         );
+    }
+
+    /**
+     * The open posts inside a date range, for the alert page.
+     * $storeId = 0 means all three stores.
+     */
+    public function open_between(string $from, string $to, int $storeId = 0): array
+    {
+        $sql = "SELECT p.post_id AS id, p.shift_id, p.store_id, p.shift_date AS work_date,
+                       p.start_time, p.end_time, p.needed, s.name AS store_name
+                FROM shift_post p
+                JOIN store s ON s.store_id = p.store_id
+                WHERE p.status = 'open'
+                  AND p.shift_date BETWEEN :from AND :to";
+
+        $params = ['from' => $from, 'to' => $to];
+
+        if ($storeId > 0) {
+            $sql .= ' AND p.store_id = :store';
+            $params['store'] = $storeId;
+        }
+
+        $sql .= ' ORDER BY p.shift_date, p.start_time';
+
+        return $this->rows($sql, $params);
     }
 
     /** One post by id, or null when it was removed. */
@@ -90,13 +97,8 @@ class ShiftPost extends Model
     public function create(array $post): int
     {
         $this->execute(
-<<<<<<< Updated upstream
-            'INSERT INTO shift_posts (store_id, work_date, start_time, end_time, needed, created_by)
-             VALUES (:store, :date, :start, :end, :needed, :creator)',
-=======
             'INSERT INTO shift_post (shift_id, store_id, shift_date, start_time, end_time, needed, posted_by)
              VALUES (:shift, :store, :date, :start, :end, :needed, :creator)',
->>>>>>> Stashed changes
             [
                 'shift'   => $post['shift_id'] ?? null,
                 'store'   => $post['store_id'],

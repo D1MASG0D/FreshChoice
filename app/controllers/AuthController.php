@@ -1,70 +1,88 @@
 <?php
 /**
- * Signing in and out.
+ * Signing in and out, plus the overview page a user lands on.
  *
- * PLACEHOLDER for FR-01. Person 4 owns the real login page: this file is
- * deliberately the only place that touches the login form, and the rest of
- * the app only relies on three session values:
+ * The sign-in rules themselves live in AuthService (Fatima's class, rewritten
+ * for Arda's user table): five tries then a five-minute lockout, e-mail
+ * validation before the query, and an old password hash upgraded on success.
  *
- *     $_SESSION['user_id'], $_SESSION['role'], $_SESSION['name']
+ * This file is the only place that touches the login form, and the rest of
+ * the app only relies on four session values:
  *
- * To swap in the real page, replace this controller and the login view.
- * Nothing else in the scheduling code needs to change.
+ *     $_SESSION['user_id'], $_SESSION['store_id'], $_SESSION['role'], $_SESSION['name']
  */
 class AuthController
 {
-    private User $users;
+    private AuthService $auth;
 
     public function __construct(PDO $db)
     {
-        $this->users = new User($db);
+        $this->auth = new AuthService($db);
     }
 
-    /** Send each role to the page it starts on. */
+    /** The landing page: the overview tile grid. */
     public function home(): void
+    {
+        $this->overview();
+    }
+
+    /**
+     * The overview tiles, which are just links to the pages that exist.
+     * Managers and employees get different sets of tiles.
+     */
+    public function overview(): void
     {
         if (user_id() === null) {
             redirect('/login');
         }
 
-        redirect(is_manager() ? '/calendar' : '/my-schedule');
+        $tiles = is_manager()
+            ? [
+                ['label' => 'CALENDAR', 'path' => '/calendar'],
+                ['label' => 'ASSIGN A SHIFT', 'path' => '/shift/new'],
+                ['label' => 'SHIFT POSTS', 'path' => '/posts'],
+                ['label' => 'REVIEW REQUESTS', 'path' => '/review'],
+                ['label' => 'ACCOUNTS', 'path' => '/accounts'],
+            ]
+            : [
+                ['label' => 'MY SCHEDULE', 'path' => '/my-schedule'],
+                ['label' => 'OPEN SHIFTS', 'path' => '/open-shifts'],
+                ['label' => 'DAY OFF REQUESTS', 'path' => '/requests'],
+                ['label' => 'MY AVAILABILITY', 'path' => '/availability'],
+            ];
+
+        view('overview', ['tiles' => $tiles, 'shell' => 'overview'], 'Overview');
     }
 
     /** Show the sign-in form. */
     public function showLogin(): void
     {
         if (user_id() !== null) {
-            redirect(is_manager() ? '/calendar' : '/my-schedule');
+            redirect('/');
         }
 
-        view('auth/login', [], 'Sign in');
+        view('auth/login', ['shell' => 'auth'], 'Sign in');
     }
 
-    /** Check the e-mail and password, then start the session. */
+    /** Check the e-mail and password through AuthService, then go home. */
     public function login(): void
     {
         check_csrf();
 
-        $email    = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
+        $token = $_POST['csrf'] ?? null;
 
-        $user = $this->users->find_by_email($email);
+        $result = $this->auth->login(
+            (string) ($_POST['email'] ?? ''),
+            (string) ($_POST['password'] ?? ''),
+            is_string($token) ? $token : null
+        );
 
-        // The same message for a wrong e-mail and a wrong password, so the
-        // page does not tell strangers which accounts exist.
-        if ($user === null || ! password_verify($password, $user['password_hash'])) {
-            flash('That e-mail and password do not match an account.', 'danger');
+        if (! $result['success']) {
+            flash($result['error'], 'danger');
             redirect('/login');
         }
 
-        // A fresh session id after signing in stops session fixation.
-        session_regenerate_id(true);
-
-        $_SESSION['user_id'] = (int) $user['id'];
-        $_SESSION['role']    = $user['role'];
-        $_SESSION['name']    = $user['first_name'] . ' ' . $user['last_name'];
-
-        redirect($user['role'] === 'manager' ? '/calendar' : '/my-schedule');
+        redirect('/');
     }
 
     /** End the session. */

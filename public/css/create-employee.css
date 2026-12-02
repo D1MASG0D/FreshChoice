@@ -1,0 +1,327 @@
+/* Niya's create-employee page.
+   Every rule is scoped to .account-page (the body class the layout sets for
+   this page only), so nothing here can reach the Bootstrap pages. */
+
+.account-page * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.account-page .account-main {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #FFFFFF;
+    color: #28752B;
+}
+
+/* HEADER */
+
+.account-page .account-header {
+    width: 100%;
+    height: 112px;
+    background-color: #153F30;
+
+    display: flex;
+    align-items: center;
+
+    position: relative;
+}
+
+.account-page .account-header h1 {
+    color: #FFFFFF;
+    font-size: 36px;
+    font-weight: normal;
+
+    margin-left: 18%;
+}
+
+/* BACK BUTTON */
+
+.account-page .back-button {
+    position: absolute;
+    left: 6%;
+
+    color: #FFFFFF;
+    text-decoration: none;
+
+    font-size: 48px;
+    font-weight: normal;
+}
+
+/* MAIN CONTAINER */
+
+.account-page .account-container {
+    width: 84.7%;
+    max-width: 1200px;
+
+    margin-left: auto;
+
+    padding: 23px 40px 40px 32px;
+
+    border-left: 1px solid #B5D7AE;
+}
+
+/* SECTION HEADINGS */
+
+.account-page .account-container h2 {
+    font-size: 32px;
+    font-weight: normal;
+
+    margin-bottom: 22px;
+}
+
+/* PERSONAL INFORMATION */
+
+.account-page .personal-section {
+    border-bottom: 1px solid #B5D7AE;
+    padding-bottom: 22px;
+}
+
+.account-page .personal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    column-gap: 65px;
+    row-gap: 25px;
+}
+
+.account-page .form-group {
+    display: grid;
+    grid-template-columns: 125px 1fr;
+
+    align-items: center;
+    gap: 15px;
+}
+
+.account-page .form-group label,
+.account-page .employment-group label,
+.account-page .password-group label {
+    font-size: 22px;
+    font-weight: normal;
+}
+
+.account-page .form-group input,
+.account-page .employment-group input,
+.account-page .employment-group select,
+.account-page .password-group input {
+    width: 100%;
+    height: 44px;
+
+    padding: 8px 10px;
+
+    background-color: #EAF6E6;
+    border: 1px solid #28752B;
+    border-radius: 0;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    color: #222222;
+}
+
+/* EMPLOYMENT INFORMATION */
+
+.account-page .employment-section {
+    padding: 19px 0;
+
+    border-bottom: 1px solid #B5D7AE;
+}
+
+.account-page .employment-section h2 {
+    margin-bottom: 10px;
+}
+
+.account-page .employment-group {
+    display: grid;
+    grid-template-columns: 175px 1fr;
+
+    align-items: center;
+    gap: 17px;
+
+    max-width: 610px;
+
+    margin-bottom: 16px;
+}
+
+.account-page .employment-group:last-child {
+    margin-bottom: 0;
+}
+
+/* PASSWORD */
+
+.account-page .password-section {
+    padding-top: 26px;
+}
+
+.account-page .password-group {
+    display: grid;
+    grid-template-columns: 175px 1fr;
+
+    align-items: center;
+    gap: 17px;
+
+    max-width: 700px;
+
+    margin-bottom: 16px;
+}
+
+.account-page .password-group:last-child {
+    margin-bottom: 0;
+}
+
+/* SAVE BUTTON */
+
+.account-page .save-button {
+    display: block;
+
+    width: 270px;
+    height: 63px;
+
+    margin: 45px auto 0;
+
+    background-color: #28752B;
+    border: 1px solid #28752B;
+
+    color: #FFFFFF;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 28px;
+    font-weight: normal;
+
+    cursor: pointer;
+}
+
+/* FORM MESSAGE */
+
+.account-page .form-message {
+    text-align: center;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+.account-page .form-message ul {
+    list-style: none;
+}
+
+.account-page .form-message.error {
+    color: #C62828;
+}
+
+.account-page .form-message.success {
+    color: #28752B;
+}
+
+/* ACCOUNT LIST */
+
+.account-page .account-list {
+    margin-top: 55px;
+}
+
+.account-page .account-list table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+}
+
+.account-page .account-list th,
+.account-page .account-list td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #B5D7AE;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.account-page .account-list th {
+    font-weight: normal;
+    color: #153F30;
+    border-bottom: 2px solid #28752B;
+}
+
+.account-page .account-list input[type="password"] {
+    width: 150px;
+    height: 36px;
+    padding: 4px 8px;
+    background-color: #EAF6E6;
+    border: 1px solid #28752B;
+    border-radius: 0;
+    font-size: 15px;
+}
+
+.account-page .account-list button {
+    height: 36px;
+    padding: 0 14px;
+    background-color: #28752B;
+    border: 1px solid #28752B;
+    color: #FFFFFF;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+
+    .account-page .account-container {
+        width: 95%;
+        padding-right: 20px;
+    }
+
+    .account-page .personal-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .account-page .account-header h1 {
+        font-size: 28px;
+        margin-left: 18%;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .account-page .account-header {
+        height: 90px;
+    }
+
+    .account-page .account-header h1 {
+        font-size: 21px;
+        margin-left: 20%;
+    }
+
+    .account-page .back-button {
+        font-size: 38px;
+    }
+
+    .account-page .account-container {
+        width: 100%;
+        padding: 25px 20px;
+        border-left: none;
+    }
+
+    .account-page .account-container h2 {
+        font-size: 26px;
+    }
+
+    .account-page .form-group {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .account-page .employment-group,
+    .account-page .password-group {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .account-page .form-group label,
+    .account-page .employment-group label,
+    .account-page .password-group label {
+        font-size: 18px;
+    }
+
+    .account-page .save-button {
+        width: 100%;
+        max-width: 270px;
+    }
+
+}

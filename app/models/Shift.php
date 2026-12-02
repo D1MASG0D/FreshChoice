@@ -1,7 +1,10 @@
 <?php
 /**
- * Scheduled shifts (table: shifts). One row = one employee, one store,
+ * Scheduled shifts (table: shift). One row = one employee, one store,
  * one date and one time range.
+ *
+ * The database calls the key shift_id and the date shift_date; the rest of
+ * the app keeps using id and work_date, so the SELECTs below rename them.
  */
 class Shift extends Model
 {
@@ -14,13 +17,14 @@ class Shift extends Model
     {
         $sunday = date('Y-m-d', strtotime($monday . ' +6 days'));
 
-        $sql = 'SELECT s.id, s.work_date, s.start_time, s.end_time, s.store_id,
+        $sql = 'SELECT s.shift_id AS id, s.shift_date AS work_date,
+                       s.start_time, s.end_time, s.store_id,
                        u.first_name, u.last_name,
                        st.name AS store_name
-                FROM shifts s
-                JOIN users u   ON u.id = s.user_id
-                JOIN stores st ON st.id = s.store_id
-                WHERE s.work_date BETWEEN :monday AND :sunday';
+                FROM shift s
+                JOIN user u   ON u.user_id = s.user_id
+                JOIN store st ON st.store_id = s.store_id
+                WHERE s.shift_date BETWEEN :monday AND :sunday';
 
         $params = ['monday' => $monday, 'sunday' => $sunday];
 
@@ -29,7 +33,7 @@ class Shift extends Model
             $params['store'] = $storeId;
         }
 
-        $sql .= ' ORDER BY s.work_date, s.start_time';
+        $sql .= ' ORDER BY s.shift_date, s.start_time';
 
         return $this->rows($sql, $params);
     }
@@ -37,7 +41,13 @@ class Shift extends Model
     /** One shift by id, or null when it was deleted. */
     public function find(int $id): ?array
     {
-        return $this->row('SELECT * FROM shifts WHERE id = :id', ['id' => $id]);
+        return $this->row(
+            'SELECT shift_id AS id, user_id, store_id, shift_date AS work_date,
+                    start_time, end_time
+             FROM shift
+             WHERE shift_id = :id',
+            ['id' => $id]
+        );
     }
 
     /**
@@ -48,13 +58,6 @@ class Shift extends Model
     public function for_employee(int $userId, string $from, string $to, int $exceptId = 0): array
     {
         return $this->rows(
-<<<<<<< Updated upstream
-            'SELECT * FROM shifts
-             WHERE user_id = :user
-               AND work_date BETWEEN :from AND :to
-               AND id <> :except
-             ORDER BY work_date, start_time',
-=======
             'SELECT s.shift_id AS id, s.user_id, s.store_id, s.shift_date AS work_date,
                     s.start_time, s.end_time, st.name AS store_name
              FROM shift s
@@ -63,7 +66,6 @@ class Shift extends Model
                AND s.shift_date BETWEEN :from AND :to
                AND s.shift_id <> :except
              ORDER BY s.shift_date, s.start_time',
->>>>>>> Stashed changes
             ['user' => $userId, 'from' => $from, 'to' => $to, 'except' => $exceptId]
         );
     }
@@ -72,8 +74,8 @@ class Shift extends Model
     public function count_in_store(int $storeId, string $date, int $exceptId = 0): int
     {
         return (int) $this->scalar(
-            'SELECT COUNT(*) FROM shifts
-             WHERE store_id = :store AND work_date = :date AND id <> :except',
+            'SELECT COUNT(*) FROM shift
+             WHERE store_id = :store AND shift_date = :date AND shift_id <> :except',
             ['store' => $storeId, 'date' => $date, 'except' => $exceptId]
         );
     }
@@ -82,7 +84,7 @@ class Shift extends Model
     public function create(array $shift): int
     {
         $this->execute(
-            'INSERT INTO shifts (store_id, user_id, work_date, start_time, end_time)
+            'INSERT INTO shift (store_id, user_id, shift_date, start_time, end_time)
              VALUES (:store, :user, :date, :start, :end)',
             [
                 'store' => $shift['store_id'],
@@ -100,10 +102,10 @@ class Shift extends Model
     public function update(int $id, array $shift): void
     {
         $this->execute(
-            'UPDATE shifts
-             SET store_id = :store, user_id = :user, work_date = :date,
+            'UPDATE shift
+             SET store_id = :store, user_id = :user, shift_date = :date,
                  start_time = :start, end_time = :end
-             WHERE id = :id',
+             WHERE shift_id = :id',
             [
                 'store' => $shift['store_id'],
                 'user'  => $shift['user_id'],
@@ -118,6 +120,6 @@ class Shift extends Model
     /** Remove a shift. */
     public function delete(int $id): void
     {
-        $this->execute('DELETE FROM shifts WHERE id = :id', ['id' => $id]);
+        $this->execute('DELETE FROM shift WHERE shift_id = :id', ['id' => $id]);
     }
 }

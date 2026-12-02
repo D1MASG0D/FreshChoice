@@ -1,11 +1,11 @@
 <?php
 /**
- * Open shifts.
+ * Open shifts: a manager posts a shift nobody is assigned to yet,
+ * and employees see and claim the open ones for their own store.
  *
- * A manager either posts a shift nobody is assigned to yet, or asks for
- * cover on a shift that already has somebody. Either way the shift is
- * broadcast to the whole store and the first employee to claim it gets it;
- * the manager never picks a name.
+ * A manager can also turn an existing shift into a cover request: the shift
+ * is broadcast to the store, and the first colleague who claims the post
+ * takes the shift over. There is no approval step: first come, first served.
  */
 class ShiftPostController
 {
@@ -67,7 +67,7 @@ class ShiftPostController
         }
 
         $postId = $this->posts->create($values + ['created_by' => user_id()]);
-        (new AuditLog($this->db))->write(user_id(), 'shift post created', 'shift_posts', $postId);
+        (new AuditLog($this->db))->write(user_id(), 'shift post created', 'shift_post', $postId);
 
         flash('Open shift posted for ' . day_label($values['work_date']) . '.');
         redirect('/posts');

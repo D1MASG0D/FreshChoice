@@ -8,5 +8,7 @@
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
 
+DirectoryIndex index.php
+
 # Do not list folders, and do not show dotfiles.
 Options -Indexes
