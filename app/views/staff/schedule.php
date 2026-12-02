@@ -31,7 +31,7 @@
                     <div class="card-body">
                         <div class="text-muted small"><?= e(day_label($shift['work_date'])) ?></div>
                         <div class="h5 mb-1"><?= e(hhmm($shift['start_time'])) ?>–<?= e(hhmm($shift['end_time'])) ?></div>
-                        <div class="text-muted small">Store #<?= (int) $shift['store_id'] ?></div>
+                        <div class="text-muted small"><?= e($shift['store_name']) ?></div>
                     </div>
                 </div>
             </div>

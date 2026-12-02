@@ -1,18 +1,43 @@
 <?php
 /**
+<<<<<<< Updated upstream
  * Shifts with no employee yet (table: shift_posts).
  * Managers post them; employees see the open ones for their own store.
+=======
+ * Shifts that employees can claim (table: shift_post).
+ *
+ * Two kinds live here:
+ *   - an open shift nobody is assigned to yet (shift_id is NULL)
+ *   - a shift that already has an employee but needs cover (shift_id is set)
+ *
+ * The database calls the key post_id, the date shift_date and the poster
+ * posted_by; the rest of the app keeps using id, work_date and created_by.
+ *
+ * needed counts the places still free, so it goes down by one on every
+ * claim and the post closes when it reaches zero.
+>>>>>>> Stashed changes
  */
 class ShiftPost extends Model
 {
-    /** Every post, newest week first, for the manager page. */
+    /** Every post, soonest first, for the manager page. */
     public function all(): array
     {
         return $this->rows(
+<<<<<<< Updated upstream
             'SELECT p.*, s.name AS store_name
              FROM shift_posts p
              JOIN stores s ON s.id = p.store_id
              ORDER BY p.work_date, p.start_time'
+=======
+            "SELECT p.post_id AS id, p.shift_id, p.store_id, p.shift_date AS work_date,
+                    p.start_time, p.end_time, p.needed, p.status, p.claimed_by,
+                    p.posted_by AS created_by, s.name AS store_name,
+                    CONCAT_WS(' ', c.first_name, c.last_name) AS claimed_name
+             FROM shift_post p
+             JOIN store s ON s.store_id = p.store_id
+             LEFT JOIN user c ON c.user_id = p.claimed_by
+             ORDER BY p.shift_date, p.start_time"
+>>>>>>> Stashed changes
         );
     }
 
@@ -20,12 +45,44 @@ class ShiftPost extends Model
     public function open_for_store(int $storeId): array
     {
         return $this->rows(
+<<<<<<< Updated upstream
             "SELECT p.*, s.name AS store_name
              FROM shift_posts p
              JOIN stores s ON s.id = p.store_id
+=======
+            "SELECT p.post_id AS id, p.shift_id, p.store_id, p.shift_date AS work_date,
+                    p.start_time, p.end_time, p.needed, p.status,
+                    p.posted_by AS created_by, s.name AS store_name
+             FROM shift_post p
+             JOIN store s ON s.store_id = p.store_id
+>>>>>>> Stashed changes
              WHERE p.store_id = :store AND p.status = 'open'
              ORDER BY p.work_date, p.start_time",
             ['store' => $storeId]
+        );
+    }
+
+    /** One post by id, or null when it was removed. */
+    public function find(int $id): ?array
+    {
+        return $this->row(
+            'SELECT post_id AS id, shift_id, store_id, shift_date AS work_date,
+                    start_time, end_time, needed, status, posted_by AS created_by, claimed_by
+             FROM shift_post
+             WHERE post_id = :id',
+            ['id' => $id]
+        );
+    }
+
+    /** The post made for one shift, if the manager already asked for cover. */
+    public function find_by_shift(int $shiftId): ?array
+    {
+        return $this->row(
+            'SELECT post_id AS id, shift_id, store_id, shift_date AS work_date,
+                    start_time, end_time, needed, status
+             FROM shift_post
+             WHERE shift_id = :shift',
+            ['shift' => $shiftId]
         );
     }
 
@@ -33,9 +90,15 @@ class ShiftPost extends Model
     public function create(array $post): int
     {
         $this->execute(
+<<<<<<< Updated upstream
             'INSERT INTO shift_posts (store_id, work_date, start_time, end_time, needed, created_by)
              VALUES (:store, :date, :start, :end, :needed, :creator)',
+=======
+            'INSERT INTO shift_post (shift_id, store_id, shift_date, start_time, end_time, needed, posted_by)
+             VALUES (:shift, :store, :date, :start, :end, :needed, :creator)',
+>>>>>>> Stashed changes
             [
+                'shift'   => $post['shift_id'] ?? null,
                 'store'   => $post['store_id'],
                 'date'    => $post['work_date'],
                 'start'   => $post['start_time'],
@@ -46,5 +109,25 @@ class ShiftPost extends Model
         );
 
         return (int) $this->db->lastInsertId();
+    }
+
+    /**
+     * Take one place on an open post.
+     *
+     * The WHERE clause is what makes the claim first come, first served:
+     * MariaDB locks the row, so of two employees claiming at the same moment
+     * only one UPDATE changes a row. The other gets 0 back and must stop.
+     * status is set before needed so it still sees the old count.
+     */
+    public function take_slot(int $id, int $userId): int
+    {
+        return $this->execute(
+            "UPDATE shift_post
+             SET claimed_by = :user,
+                 status = CASE WHEN needed <= 1 THEN 'claimed' ELSE 'open' END,
+                 needed = needed - 1
+             WHERE post_id = :id AND status = 'open' AND needed >= 1",
+            ['user' => $userId, 'id' => $id]
+        );
     }
 }

@@ -69,9 +69,30 @@ $routes = [
 
     'GET /posts'         => ['ShiftPostController', 'create', 'manager'],
     'POST /posts/save'   => ['ShiftPostController', 'store', 'manager'],
+    'POST /posts/cover'  => ['ShiftPostController', 'postCover', 'manager'],
 
     'GET /my-schedule'   => ['ScheduleController', 'mySchedule', 'employee'],
     'GET /open-shifts'   => ['ShiftPostController', 'index', 'employee'],
+<<<<<<< Updated upstream
+=======
+    'POST /open-shifts/claim' => ['ShiftPostController', 'claim', 'employee'],
+
+    // An employee asks; a manager answers.
+    'GET /requests'             => ['RequestController', 'dayOff', 'employee'],
+    'POST /requests/save'       => ['RequestController', 'saveDayOff', 'employee'],
+    'GET /availability'         => ['RequestController', 'availability', 'employee'],
+    'POST /availability/save'   => ['RequestController', 'saveAvailability', 'employee'],
+    'GET /review'               => ['ReviewController', 'index', 'manager'],
+    'POST /review/request'      => ['ReviewController', 'request', 'manager'],
+    'POST /review/availability' => ['ReviewController', 'availability', 'manager'],
+
+    // Accounts, and the password pages.
+    'GET /accounts'         => ['AccountController', 'index', 'manager'],
+    'POST /accounts/save'   => ['AccountController', 'store', 'manager'],
+    'POST /accounts/reset'  => ['AccountController', 'resetPassword', 'manager'],
+    'GET /password'         => ['AccountController', 'password', 'any'],
+    'POST /password/save'   => ['AccountController', 'changePassword', 'any'],
+>>>>>>> Stashed changes
 ];
 
 if (! isset($routes[$key])) {

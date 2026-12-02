@@ -82,6 +82,29 @@ $label  = $isEdit ? 'Change this shift' : 'Assign a shift';
         </div>
 
         <?php if ($isEdit): ?>
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h2 class="h6 mb-2">Need cover for this shift?</h2>
+
+                    <?php if ($cover !== null): ?>
+                        <p class="text-muted small mb-0">
+                            This shift is posted as an open shift, so everybody in the store can claim it.
+                            The first employee to claim it takes the shift over — there is no approval step.
+                        </p>
+                    <?php else: ?>
+                        <p class="text-muted small">
+                            Post it to everybody in the store instead of picking a name.
+                            The first employee to claim it takes this shift over.
+                        </p>
+                        <form method="post" action="<?= url('/posts/cover') ?>">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="shift_id" value="<?= (int) $shiftId ?>">
+                            <button class="btn btn-outline-success btn-sm" type="submit">Ask for cover</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
+
             <div class="card border-danger-subtle mt-3">
                 <div class="card-body">
                     <h2 class="h6 text-danger">Remove this shift</h2>

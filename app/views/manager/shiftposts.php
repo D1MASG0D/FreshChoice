@@ -82,7 +82,9 @@
                                 <th>Date</th>
                                 <th>Time</th>
                                 <th>Store</th>
-                                <th>Needed</th>
+                                <th>Type</th>
+                                <th>Places left</th>
+                                <th>Claimed by</th>
                                 <th>Status</th>
                             </tr>
                             </thead>
@@ -92,7 +94,15 @@
                                     <td><?= e(day_label($post['work_date'])) ?></td>
                                     <td><?= e(hhmm($post['start_time'])) ?>–<?= e(hhmm($post['end_time'])) ?></td>
                                     <td><?= e($post['store_name']) ?></td>
+                                    <td>
+                                        <?php if ($post['shift_id'] !== null): ?>
+                                            <span class="badge bg-warning-subtle text-warning">Cover</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-light text-muted">Empty slot</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td><?= (int) $post['needed'] ?></td>
+                                    <td><?= e($post['claimed_name'] ?? '—') ?></td>
                                     <td>
                                         <span class="badge <?= $post['status'] === 'open' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' ?>">
                                             <?= e($post['status']) ?>

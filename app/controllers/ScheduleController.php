@@ -254,6 +254,9 @@ class ScheduleController
             'values'    => array_merge($defaults, $values),
             'errors'    => $errors,
             'shiftId'   => $shiftId,
+            // Set once the manager has asked for cover, so the form shows the
+            // state instead of offering the button twice.
+            'cover'     => $shiftId > 0 ? (new ShiftPost($this->db))->find_by_shift($shiftId) : null,
             'stores'    => $this->stores->all(),
             'employees' => $this->users->employees(),
             'minDate'   => date('Y-m-d'),

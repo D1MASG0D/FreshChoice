@@ -48,11 +48,22 @@ class Shift extends Model
     public function for_employee(int $userId, string $from, string $to, int $exceptId = 0): array
     {
         return $this->rows(
+<<<<<<< Updated upstream
             'SELECT * FROM shifts
              WHERE user_id = :user
                AND work_date BETWEEN :from AND :to
                AND id <> :except
              ORDER BY work_date, start_time',
+=======
+            'SELECT s.shift_id AS id, s.user_id, s.store_id, s.shift_date AS work_date,
+                    s.start_time, s.end_time, st.name AS store_name
+             FROM shift s
+             JOIN store st ON st.store_id = s.store_id
+             WHERE s.user_id = :user
+               AND s.shift_date BETWEEN :from AND :to
+               AND s.shift_id <> :except
+             ORDER BY s.shift_date, s.start_time',
+>>>>>>> Stashed changes
             ['user' => $userId, 'from' => $from, 'to' => $to, 'except' => $exceptId]
         );
     }
