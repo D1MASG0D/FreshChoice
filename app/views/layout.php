@@ -86,6 +86,44 @@ if ($shell === 'niya'): ?>
     'account' => 'account-page',
     default   => 'app-page',
 } ?>">
+<?php if ($shell === 'app' && is_manager()): ?>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body.app-page { margin: 0; background: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+        .nm-header { height: 96px; background: #17402d; color: #fff; display: flex; align-items: center; gap: 2rem; padding: 0 2rem 0 2.5rem; flex-shrink: 0; }
+        .nm-header h1 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 1.85rem); font-weight: 500; text-transform: uppercase; letter-spacing: .02em; }
+        .nm-back { color: #fff; text-decoration: none; font-size: 2.2rem; line-height: 1; padding: 4px 10px; border-radius: 8px; }
+        .nm-back:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .nm-layout { display: flex; flex: 1; align-items: stretch; }
+        .nm-layout .sidebar { width: 208px; flex-shrink: 0; background: #eaf5e4; border-right: 2px solid #2e7d32; padding: .5rem .25rem 1rem; }
+        .nm-layout .sidebar ul { list-style: none; margin: 0; padding: 0; }
+        .nm-layout .sidebar a { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .55rem .4rem; color: #2e7d32; text-decoration: none; text-align: center; font-size: .75rem; text-transform: uppercase; letter-spacing: .02em; border-radius: 10px; }
+        .nm-layout .sidebar a i { font-size: 2.6rem; line-height: 1; color: #17402d; }
+        .nm-layout .sidebar a:hover, .nm-layout .sidebar a[aria-current="page"] { background: #c8dcc9; }
+        .nm-layout .icon-wrap { position: relative; display: inline-block; }
+        .nm-layout .icon-wrap .badge { position: absolute; top: -2px; right: -12px; min-width: 1.4rem; height: 1.4rem; padding: 0 .3rem; border-radius: 999px; background: #c8dcc9; color: #17402d; font-size: .75rem; line-height: 1.4rem; }
+        .nm-main { flex: 1; min-width: 0; padding: 24px 28px; background: #fff; }
+        @media (max-width: 768px) {
+            .nm-layout { flex-direction: column; }
+            .nm-layout .sidebar { width: 100%; border-right: none; border-bottom: 2px solid #2e7d32; }
+            .nm-layout .sidebar ul { display: flex; flex-wrap: wrap; justify-content: space-around; }
+        }
+    </style>
+    <header class="nm-header">
+        <a href="<?= url('/calendar') ?>" class="nm-back" aria-label="Back to calendar">&#8592;</a>
+        <h1><?= e($title) ?></h1>
+    </header>
+    <div class="nm-layout">
+        <?php $activePage = 'calendar'; require BASE_PATH . '/app/views/partials/niya_sidebar.php'; ?>
+        <main class="nm-main">
+            <?php require BASE_PATH . '/app/views/partials/flashes.php'; ?>
+            <?= $content ?>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+<?php return; endif; ?>
 <?php if ($shell !== 'auth'): ?>
     <?php require BASE_PATH . '/app/views/partials/nav.php'; ?>
 
