@@ -11,12 +11,12 @@ $activePage = 'requests';
 <div class="layout">
     <?php require BASE_PATH . '/app/views/partials/niya_sidebar.php'; ?>
 
-    <main class="content">
+    <main class="content" style="flex-direction:column; align-items:stretch;">
         <?php foreach ($flashes as $f): ?>
-            <div class="niya-flash niya-flash-<?= e($f['type'] ?? 'success') ?>" style="margin:0 0 18px;"><?= e($f['message'] ?? '') ?></div>
+            <div class="niya-flash niya-flash-<?= e($f['type'] ?? 'success') ?>" style="margin:12px 16px;"><?= e($f['message'] ?? '') ?></div>
         <?php endforeach; ?>
 
-        <div class="table-wrap">
+        <div class="table-wrap" style="display:block; flex:0 0 auto;">
             <table class="requests-table">
                 <caption class="visually-hidden">Employee day off requests</caption>
                 <thead>
@@ -71,8 +71,8 @@ $activePage = 'requests';
         </div>
 
         <?php if ($slots !== []): ?>
-            <h2 style="margin:28px 0 12px; color:#153f30; font-size:18px;">Pending Availability Submissions</h2>
-            <div class="table-wrap">
+            <h2 style="margin:28px 16px 12px; color:#153f30; font-size:18px;">Pending Availability Submissions</h2>
+            <div class="table-wrap" style="display:block; flex:0 0 auto;">
                 <table class="requests-table">
                     <thead>
                         <tr>
