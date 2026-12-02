@@ -1,10 +1,9 @@
-
-// DATABASE CONNECTION
-
 let data;
 let week = 0;
 let firstMonday;
 let employeeShifts = [];
+
+// DATABASE CONNECTION
 
 function get(id) {
     return document.getElementById(id);
@@ -17,9 +16,7 @@ async function loadData(date = "") {
         address += "?week=" + encodeURIComponent(date);
     }
 
-    let response = await fetch(address, {
-        cache: "no-store"
-    });
+    let response = await fetch(address, { cache: "no-store" });
 
     if (response.status === 401 || response.status === 403) {
         window.location.href = "../login";
@@ -32,8 +29,6 @@ async function loadData(date = "") {
 
     return await response.json();
 }
-
-// SEND INFORMATION TO PHP
 
 async function sendData(address, values, destination) {
     values.csrf = data.csrf;
@@ -59,7 +54,8 @@ async function sendData(address, values, destination) {
     }
 }
 
-// MENU
+
+// HAMBURGER MENU
 
 function openMenu() {
     get("sideMenu").classList.add("open");
@@ -71,6 +67,7 @@ function closeMenu() {
     get("overlay").classList.remove("open");
 }
 
+
 // LOGOUT
 
 function logout() {
@@ -80,55 +77,47 @@ function logout() {
     }
 
     let form = document.createElement("form");
-
     form.method = "POST";
     form.action = "../logout";
 
     let token = document.createElement("input");
-
     token.type = "hidden";
     token.name = "csrf";
     token.value = data.csrf;
 
     form.appendChild(token);
     document.body.appendChild(form);
-
     form.submit();
 }
+
 
 // EMPLOYEE INFORMATION
 
 function showEmployee() {
     let employee = data.employee;
 
-    let names = document.querySelectorAll(".employee-name");
-
-    for (let name of names) {
+    for (let name of document.querySelectorAll(".employee-name")) {
         name.innerText = employee.name;
     }
 
     if (get("employeeId")) {
         get("employeeId").innerText = employee.id;
         get("employeeEmail").innerText = employee.email;
-        get("employeePhone").innerText =
-            employee.phone || "Not provided";
-
-        get("employeeDepartment").innerText =
-            "Not provided";
-
+        get("employeePhone").innerText = employee.phone || "Not provided";
+        get("employeeDepartment").innerText = "Not provided";
         get("employeePosition").innerText = "Employee";
     }
 }
 
+
 // DATE AND TIME
 
 function formatDate(date) {
-    return new Date(date + "T12:00:00")
-        .toLocaleDateString("en-GB", {
-            weekday: "long",
-            day: "numeric",
-            month: "long"
-        });
+    return new Date(date + "T12:00:00").toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+    });
 }
 
 function formatTime(time) {
@@ -136,63 +125,48 @@ function formatTime(time) {
 }
 
 function shiftTime(shift) {
-    return formatTime(shift.start_time) +
-        " – " + formatTime(shift.end_time);
+    return formatTime(shift.start_time) + " – " + formatTime(shift.end_time);
+}
+
+function dateText(date) {
+    let year = date.getFullYear();
+    let month = String(date.getMonth() + 1).padStart(2, "0");
+    let day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
 }
 
 function addDays(date, days) {
     let newDate = new Date(date + "T12:00:00");
-
     newDate.setDate(newDate.getDate() + days);
-
-    let year = newDate.getFullYear();
-    let month = String(newDate.getMonth() + 1)
-        .padStart(2, "0");
-    let day = String(newDate.getDate())
-        .padStart(2, "0");
-
-    return year + "-" + month + "-" + day;
+    return dateText(newDate);
 }
 
 function todayDate() {
-    let today = new Date();
-
-    let year = today.getFullYear();
-    let month = String(today.getMonth() + 1)
-        .padStart(2, "0");
-    let day = String(today.getDate())
-        .padStart(2, "0");
-
-    return year + "-" + month + "-" + day;
+    return dateText(new Date());
 }
 
-// CREATE SHIFT CARDS
+
+// SHIFT CARDS
 
 function createShiftCard(day, time, status) {
     let card = document.createElement("div");
     card.className = "shift";
 
-    let information = document.createElement("div");
-    information.className = "shift-time";
+    card.innerHTML = `
+        <div class="shift-time">
+            <strong></strong>
+            <strong></strong>
+        </div>
+        <span class="status"></span>
+    `;
 
-    let dateText = document.createElement("strong");
-    dateText.innerText = day;
-
-    let timeText = document.createElement("strong");
-    timeText.innerText = time;
-
-    let statusText = document.createElement("span");
-    statusText.className = "status";
-    statusText.innerText = status;
-
-    information.appendChild(dateText);
-    information.appendChild(timeText);
-
-    card.appendChild(information);
-    card.appendChild(statusText);
+    card.querySelectorAll("strong")[0].innerText = day;
+    card.querySelectorAll("strong")[1].innerText = time;
+    card.querySelector(".status").innerText = status;
 
     return card;
 }
+
 
 // MY SCHEDULE
 
@@ -213,14 +187,10 @@ async function changeWeek(newWeek) {
     get("nextButton").disabled = true;
 
     try {
-        let date = addDays(firstMonday, newWeek * 7);
-
-        data = await loadData(date);
+        data = await loadData(addDays(firstMonday, newWeek * 7));
         week = newWeek;
-
         showWeek();
         showPostedShifts();
-
     } catch (error) {
         alert(error.message);
     } finally {
@@ -230,88 +200,59 @@ async function changeWeek(newWeek) {
 }
 
 function showWeek() {
-    get("weekDate").innerText =
-        formatDate(data.monday) + " – " +
-        formatDate(data.sunday);
-
+    get("weekDate").innerText = formatDate(data.monday) + " – " + formatDate(data.sunday);
     get("weeklyShifts").innerHTML = "";
-
     get("previousButton").disabled = week === 0;
     get("nextButton").disabled = week === 8;
-
     get("emptyWeek").hidden = data.shifts.length !== 0;
 
     for (let shift of data.shifts) {
-        let card = createShiftCard(
-            formatDate(shift.work_date),
-            shiftTime(shift),
-            "• Scheduled"
-        );
-
+        let card = createShiftCard(formatDate(shift.work_date), shiftTime(shift), "• Scheduled");
         get("weeklyShifts").appendChild(card);
     }
 
-    get("totalHours").innerText =
-        data.totalHours + " hours";
+    get("totalHours").innerText = data.totalHours + " hours";
 }
+
 
 // MANAGER-POSTED SHIFTS
 
 function showPostedShifts() {
-    let container = get("postedShifts");
-
-    if (!container) {
-        let heading = document.createElement("h2");
-
-        heading.className = "history-title";
-        heading.innerText = "Manager-Posted Shifts";
-
-        container = document.createElement("div");
-        container.id = "postedShifts";
-
-        let main = document.querySelector(".page-content");
-
-        main.appendChild(heading);
-        main.appendChild(container);
+    if (!get("postedShifts")) {
+        document.querySelector(".page-content").insertAdjacentHTML("beforeend", `
+            <h2 class="history-title">Manager-Posted Shifts</h2>
+            <div id="postedShifts"></div>
+        `);
     }
 
+    let container = get("postedShifts");
     container.innerHTML = "";
 
     if (data.openShifts.length === 0) {
         container.innerText = "No available shifts.";
-        return;
     }
 
     for (let shift of data.openShifts) {
-        let card = createShiftCard(
-            formatDate(shift.work_date),
-            shiftTime(shift),
-            "Available"
-        );
-
+        let card = createShiftCard(formatDate(shift.work_date), shiftTime(shift), "Available");
         let store = document.createElement("p");
 
-        store.innerText = shift.store_name +
-            " | Employees needed: " + shift.needed;
-
+        store.innerText = shift.store_name + " | Employees needed: " + shift.needed;
         card.appendChild(store);
         container.appendChild(card);
     }
 }
 
-// GET UPCOMING SHIFTS
+
+// UPCOMING SHIFTS
 
 async function getUpcomingShifts() {
     let shifts = [];
 
     for (let i = 0; i <= 8; i++) {
         let date = addDays(firstMonday, i * 7);
+        let result = data;
 
-        let result;
-
-        if (date === data.monday) {
-            result = data;
-        } else {
+        if (date !== data.monday) {
             result = await loadData(date);
         }
 
@@ -325,14 +266,14 @@ async function getUpcomingShifts() {
     shifts.sort(function(a, b) {
         let first = a.work_date + a.start_time;
         let second = b.work_date + b.start_time;
-
         return first.localeCompare(second);
     });
 
     return shifts;
 }
 
-// NOTIFICATION BELL
+
+// NOTIFICATIONS
 
 function notificationKey() {
     return "notificationsRead_" + data.employee.id;
@@ -344,13 +285,22 @@ function currentNotifications() {
 
 function showBell() {
     let saved = localStorage.getItem(notificationKey());
-
-    get("bellDot").hidden =
-        employeeShifts.length === 0 ||
-        saved === currentNotifications();
+    get("bellDot").hidden = employeeShifts.length === 0 || saved === currentNotifications();
 }
 
-// SHIFT CHANGE DEMO
+function markAsRead() {
+    if (!data) return;
+
+    get("notification1").classList.remove("unread");
+    get("notification2").classList.remove("unread");
+    get("dot1").hidden = true;
+    get("dot2").hidden = true;
+
+    localStorage.setItem(notificationKey(), currentNotifications());
+}
+
+
+// SHIFT CHANGE REQUESTS (DEMO)
 
 function responseKey() {
     return "shiftResponse_" + data.employee.id;
@@ -373,9 +323,7 @@ function declineRequest() {
 }
 
 function saveResponse(response) {
-    if (!data) {
-        return;
-    }
+    if (!data) return;
 
     if (hasNewRequest()) {
         localStorage.setItem(responseKey(), response);
@@ -384,11 +332,21 @@ function saveResponse(response) {
     window.location.href = "shift-alerts.html";
 }
 
+function showChangeRequest() {
+    get("changeRequest").querySelector("h2").innerText = "Demo Shift Change Request";
+    get("changeRequest").querySelector(".request-info").innerText =
+        "This is a demonstration. Accepting or declining will not change your real schedule.";
+
+    get("acceptButton").disabled = !hasNewRequest();
+    get("declineButton").disabled = !hasNewRequest();
+    get("completedMessage").hidden = hasNewRequest();
+}
+
+
 // SHIFT ALERTS
 
 function showAlerts() {
     let response = getResponse();
-
     let first = employeeShifts[0];
     let second = employeeShifts[1];
 
@@ -396,94 +354,45 @@ function showAlerts() {
     get("notification2").hidden = !second;
 
     if (first) {
-        get("notification1").querySelector("p").innerText =
-            formatDate(first.work_date) +
-            " · " + shiftTime(first);
+        get("notification1").querySelector("p").innerText = formatDate(first.work_date) + " · " + shiftTime(first);
     }
 
     if (second) {
-        get("reminderTime").innerText =
-            formatDate(second.work_date) +
-            " · " + shiftTime(second);
+        get("reminderTime").innerText = formatDate(second.work_date) + " · " + shiftTime(second);
     }
 
-    let notice = document.createElement("p");
+    get("changeNotification").insertAdjacentHTML("beforebegin", `
+        <p>Shift change requests below are demonstrations.
+        They do not change your real schedule.</p>
+    `);
 
-    notice.innerText =
-        "Shift change requests below are demonstrations. " +
-        "They do not change your real schedule.";
-
-    get("changeNotification").before(notice);
-
-    get("changeNotification").querySelector("h3").innerText =
-        "Demo Shift Change Request";
-
-    get("changeNotification").querySelectorAll("p")[1]
-        .innerText = "Example of a proposed shift change.";
+    get("changeNotification").querySelector("h3").innerText = "Demo Shift Change Request";
+    get("changeNotification").querySelectorAll("p")[1].innerText = "Example of a proposed shift change.";
 
     get("changeNotification").hidden = !hasNewRequest();
     get("noRequests").hidden = hasNewRequest();
     get("latestRequest").hidden = hasNewRequest();
-
-    get("noRequests").innerText =
-        "No new demo shift change requests.";
+    get("noRequests").innerText = "No new demo shift change requests.";
 
     if (response === "accepted") {
         get("requestStatus").innerText = "Accepted (Demo)";
         get("requestStatus").className = "accepted";
-
-        get("requestMessage").innerText =
-            "Demo accepted. Your real schedule is unchanged.";
+        get("requestMessage").innerText = "Demo accepted. Your real schedule is unchanged.";
     }
 
     if (response === "declined") {
         get("requestStatus").innerText = "Declined (Demo)";
         get("requestStatus").className = "declined";
-
-        get("requestMessage").innerText =
-            "Demo declined. Your real schedule is unchanged.";
+        get("requestMessage").innerText = "Demo declined. Your real schedule is unchanged.";
     }
 
-    let history = document.querySelector(".history-title");
+    document.querySelector(".history-title").innerText = "Previous Requests (Demo)";
 
-    history.innerText = "Previous Requests (Demo)";
-
-    if (localStorage.getItem(notificationKey()) ===
-        currentNotifications()) {
+    if (localStorage.getItem(notificationKey()) === currentNotifications()) {
         markAsRead();
     }
 }
 
-function markAsRead() {
-    if (!data) {
-        return;
-    }
-
-    get("notification1").classList.remove("unread");
-    get("notification2").classList.remove("unread");
-
-    get("dot1").hidden = true;
-    get("dot2").hidden = true;
-
-    localStorage.setItem(
-        notificationKey(),
-        currentNotifications()
-    );
-}
-
-function showChangeRequest() {
-    get("changeRequest").querySelector("h2").innerText =
-        "Demo Shift Change Request";
-
-    get("changeRequest").querySelector(".request-info")
-        .innerText =
-        "This is a demonstration. Accepting or declining " +
-        "will not change your real schedule.";
-
-    get("acceptButton").disabled = !hasNewRequest();
-    get("declineButton").disabled = !hasNewRequest();
-    get("completedMessage").hidden = hasNewRequest();
-}
 
 // REQUEST A DAY OFF
 
@@ -493,19 +402,20 @@ function getRequests() {
 
 function showDayOffShifts() {
     get("shiftoptions").innerHTML = "";
-
-    let requests = getRequests();
     let available = 0;
 
     for (let i = 0; i < employeeShifts.length; i++) {
         let shift = employeeShifts[i];
+        let requested = false;
 
-        let requested = requests.some(function(request) {
-            return request.status !== "rejected" &&
+        for (let request of getRequests()) {
+            if (request.status !== "rejected" &&
                 request.status !== "declined" &&
                 shift.work_date >= request.start_date &&
-                shift.work_date <= request.end_date;
-        });
+                shift.work_date <= request.end_date) {
+                requested = true;
+            }
+        }
 
         if (!requested) {
             available++;
@@ -513,52 +423,31 @@ function showDayOffShifts() {
             let label = document.createElement("label");
             label.className = "shift-option";
 
-            let input = document.createElement("input");
+            label.innerHTML = `
+                <input type="radio" name="shift" value="${i}" required>
+                <span></span>
+            `;
 
-            input.type = "radio";
-            input.name = "shift";
-            input.value = i;
-            input.required = true;
-
-            let text = document.createElement("span");
-
-            text.innerText =
-                formatDate(shift.work_date) + "\n" +
-                shiftTime(shift);
-
-            label.appendChild(input);
-            label.appendChild(text);
-
+            label.querySelector("span").innerText = formatDate(shift.work_date) + "\n" + shiftTime(shift);
             get("shiftoptions").appendChild(label);
         }
     }
 
     if (available === 0) {
-        get("shiftoptions").innerText =
-            "No shifts available to request off.";
+        get("shiftoptions").innerText = "No shifts available to request off.";
     }
 
-    get("dayofffrom").querySelector("button").disabled =
-        available === 0;
+    get("dayofffrom").querySelector("button").disabled = available === 0;
 }
 
 async function sendDayOffRequest(event) {
     event.preventDefault();
 
-    let selected = document.querySelector(
-        'input[name="shift"]:checked'
-    );
-
-    if (!selected || !data) {
-        return;
-    }
+    let selected = document.querySelector('input[name="shift"]:checked');
+    if (!selected || !data) return;
 
     let shift = employeeShifts[Number(selected.value)];
-
-    let reason = get("reason").options[
-        get("reason").selectedIndex
-    ].text;
-
+    let reason = get("reason").options[get("reason").selectedIndex].text;
     let details = get("details").value.trim();
 
     if (details) {
@@ -566,9 +455,7 @@ async function sendDayOffRequest(event) {
     }
 
     let button = get("dayofffrom").querySelector("button");
-
     button.disabled = true;
-
     get("dayOffMessage").innerText = "Sending request...";
 
     try {
@@ -579,19 +466,13 @@ async function sendDayOffRequest(event) {
         }, "/requests");
 
         data = await loadData();
-
         get("dayofffrom").reset();
-
         showDayOffShifts();
         showDayOffHistory();
-
-        get("dayOffMessage").innerText =
-            "Request sent to your manager.";
+        get("dayOffMessage").innerText = "Request sent to your manager.";
 
     } catch (error) {
-        get("dayOffMessage").innerText =
-            error.message + " Check your request.";
-
+        get("dayOffMessage").innerText = error.message + " Check your request.";
         button.disabled = false;
     }
 }
@@ -601,7 +482,6 @@ function showDayOffHistory() {
 
     if (data.requests.length === 0) {
         get("dayOffHistory").innerText = "No requests yet.";
-        return;
     }
 
     for (let request of data.requests) {
@@ -611,26 +491,17 @@ function showDayOffHistory() {
             date += " – " + formatDate(request.end_date);
         }
 
-        let card = createShiftCard(
-            date,
-            request.reason || "",
-            request.status
-        );
-
+        let card = createShiftCard(date, request.reason || "", request.status);
         get("dayOffHistory").appendChild(card);
     }
 }
 
+
 // MY AVAILABILITY
 
 let days = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday"
+    "Monday", "Tuesday", "Wednesday", "Thursday",
+    "Friday", "Saturday", "Sunday"
 ];
 
 function showAvailability() {
@@ -639,28 +510,22 @@ function showAvailability() {
     for (let i = 0; i < days.length; i++) {
         get("availabilityDays").innerHTML += `
             <div class="availability-day">
-
                 <label class="day-label">
                     <input type="checkbox" id="day${i}">
                     ${days[i]}
                 </label>
 
                 <div class="time-fields">
-
                     <label>From
-                        <input type="time"
-                            id="start${i}" value="09:00">
+                        <input type="time" id="start${i}" value="09:00">
                     </label>
 
                     <label>Until
-                        <input type="time"
-                            id="end${i}" value="17:00">
+                        <input type="time" id="end${i}" value="17:00">
                     </label>
-
                 </div>
 
                 <p id="availabilityStatus${i}"></p>
-
             </div>
         `;
     }
@@ -670,44 +535,30 @@ function showAvailability() {
 
         if (i >= 0 && i < 7) {
             get("day" + i).checked = true;
-
-            get("start" + i).value =
-                formatTime(slot.start_time);
-
-            get("end" + i).value =
-                formatTime(slot.end_time);
-
-            get("availabilityStatus" + i).innerText +=
-                formatTime(slot.start_time) + " – " +
-                formatTime(slot.end_time) + ": " +
-                slot.status + "\n";
+            get("start" + i).value = formatTime(slot.start_time);
+            get("end" + i).value = formatTime(slot.end_time);
+            get("availabilityStatus" + i).innerText += shiftTime(slot) + ": " + slot.status + "\n";
         }
     }
 }
 
 async function saveAvailability(event) {
     event.preventDefault();
-
-    if (!data) {
-        return;
-    }
+    if (!data) return;
 
     let availability = [];
 
     for (let i = 0; i < days.length; i++) {
         let available = get("day" + i).checked;
-
         let start = get("start" + i).value;
         let end = get("end" + i).value;
 
-        if (available && (!start || !end || start >= end)) {
-            get("availabilityMessage").innerText =
-                "Check the hours for " + days[i];
-
-            return;
-        }
-
         if (available) {
+            if (!start || !end || start >= end) {
+                get("availabilityMessage").innerText = "Check the hours for " + days[i];
+                return;
+            }
+
             availability.push({
                 weekday: i + 1,
                 start_time: start,
@@ -717,63 +568,47 @@ async function saveAvailability(event) {
     }
 
     if (availability.length === 0) {
-        get("availabilityMessage").innerText =
-            "Please select at least one day.";
-
+        get("availabilityMessage").innerText = "Please select at least one day.";
         return;
     }
 
-    let button = get("availabilityForm")
-        .querySelector("button");
-
+    let button = get("availabilityForm").querySelector("button");
     button.disabled = true;
-
-    get("availabilityMessage").innerText =
-        "Saving availability...";
+    get("availabilityMessage").innerText = "Saving availability...";
 
     let saved = 0;
 
     try {
         for (let slot of availability) {
-            let exists = data.availability.some(
-                function(oldSlot) {
-                    return Number(oldSlot.weekday) ===
-                        slot.weekday &&
-                        formatTime(oldSlot.start_time) ===
-                        slot.start_time &&
-                        formatTime(oldSlot.end_time) ===
-                        slot.end_time &&
-                        oldSlot.status !== "rejected" &&
-                        oldSlot.status !== "declined";
+            let exists = false;
+
+            for (let oldSlot of data.availability) {
+                if (Number(oldSlot.weekday) === slot.weekday &&
+                    formatTime(oldSlot.start_time) === slot.start_time &&
+                    formatTime(oldSlot.end_time) === slot.end_time &&
+                    oldSlot.status !== "rejected" &&
+                    oldSlot.status !== "declined") {
+                    exists = true;
                 }
-            );
+            }
 
             if (!exists) {
-                await sendData("../availability/save", {
-                    weekday: slot.weekday,
-                    start_time: slot.start_time,
-                    end_time: slot.end_time
-                }, "/availability");
-
+                await sendData("../availability/save", slot, "/availability");
                 saved++;
             }
         }
 
         data = await loadData();
-
         showAvailability();
 
         if (saved > 0) {
-            get("availabilityMessage").innerText =
-                "Availability sent to your manager.";
+            get("availabilityMessage").innerText = "Availability sent to your manager.";
         } else {
-            get("availabilityMessage").innerText =
-                "These hours are already saved.";
+            get("availabilityMessage").innerText = "These hours are already saved.";
         }
 
     } catch (error) {
-        get("availabilityMessage").innerText =
-            saved + " new slots saved. " + error.message;
+        get("availabilityMessage").innerText = saved + " new slots saved. " + error.message;
 
         try {
             data = await loadData();
@@ -787,30 +622,69 @@ async function saveAvailability(event) {
     }
 }
 
+
+// BOTTOM NAVIGATION BAR
+
+function showNavigation() {
+    let footer = document.querySelector(".phone > footer");
+
+    if (footer) {
+        footer.remove();
+    }
+
+    let navbar = document.createElement("nav");
+    navbar.className = "bottom-nav";
+    navbar.setAttribute("aria-label", "Employee navigation");
+
+    navbar.innerHTML = `
+        <a href="index.html">
+            <i class="bi bi-house-door"></i>
+            Home
+        </a>
+
+        <a href="schedule.html">
+            <i class="bi bi-calendar-week"></i>
+            Schedule
+        </a>
+
+        <a href="day-off.html">
+            <i class="bi bi-calendar-plus"></i>
+            Day Off
+        </a>
+
+        <a href="availability.html">
+            <i class="bi bi-clock"></i>
+            Availability
+        </a>
+    `;
+
+    document.body.appendChild(navbar);
+
+    for (let link of navbar.querySelectorAll("a")) {
+        if (link.pathname === window.location.pathname) {
+            link.classList.add("active");
+            link.setAttribute("aria-current", "page");
+        }
+    }
+}
+
+
 // LOAD EACH PAGE
 
 async function loadPage() {
-    // Remove example employee names while loading
+    showNavigation();
 
-    for (let name of document.querySelectorAll(
-        ".employee-name"
-    )) {
+    for (let name of document.querySelectorAll(".employee-name")) {
         name.innerText = "Loading...";
     }
 
-    // Disable forms until the database is ready
-
     if (get("dayofffrom")) {
-        get("dayofffrom").querySelector("button")
-            .disabled = true;
-
+        get("dayofffrom").querySelector("button").disabled = true;
         get("dayofffrom").onsubmit = sendDayOffRequest;
     }
 
     if (get("availabilityForm")) {
-        get("availabilityForm").querySelector("button")
-            .disabled = true;
-
+        get("availabilityForm").querySelector("button").disabled = true;
         get("availabilityForm").onsubmit = saveAvailability;
     }
 
@@ -826,9 +700,7 @@ async function loadPage() {
 
     try {
         data = await loadData();
-
         firstMonday = data.monday;
-
         showEmployee();
 
         if (get("weeklyShifts")) {
@@ -838,19 +710,12 @@ async function loadPage() {
 
         if (get("availabilityForm")) {
             showAvailability();
-
-            get("availabilityForm").querySelector("button")
-                .disabled = false;
-
+            get("availabilityForm").querySelector("button").disabled = false;
             get("availabilityMessage").innerText =
-                "New hours are submitted for approval. " +
-                "Unchecking a day does not delete saved hours.";
+                "New hours are submitted for approval. Unchecking a day does not delete saved hours.";
         }
 
-        if (get("bellDot") ||
-            get("changeNotification") ||
-            get("dayofffrom")) {
-
+        if (get("bellDot") || get("changeNotification") || get("dayofffrom")) {
             employeeShifts = await getUpcomingShifts();
         }
 
@@ -875,17 +740,13 @@ async function loadPage() {
         console.error(error);
 
         let message = document.createElement("p");
-
         message.className = "form-message";
         message.innerText = error.message;
-
         document.querySelector("main").prepend(message);
     }
 }
 
 document.addEventListener("DOMContentLoaded", loadPage);
-
-// Refresh when returning to a cached page
 
 window.addEventListener("pageshow", function(event) {
     if (event.persisted) {

@@ -369,3 +369,45 @@ input{
     border-bottom:1px solid #B0CFA0;
     overflow-wrap:break-word;
 }
+
+
+/* Bottom navigation bar */
+
+body {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: white;
+    border-top: 1px solid #B0CFA0;
+    display: flex;
+    padding: 10px 0;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 1;
+}
+
+.bottom-nav a {
+    width: 25%;
+    text-align: center;
+    color: #64756A;
+    text-decoration: none;
+    font-size: 12px;
+    padding: 10px 0;
+    border-radius: 10px;
+}
+
+.bottom-nav i {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.bottom-nav .active,
+.bottom-nav a:hover {
+    background-color: #E8F3E1;
+    color: #267326;
+}
