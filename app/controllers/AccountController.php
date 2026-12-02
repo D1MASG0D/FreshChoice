@@ -62,6 +62,11 @@ class AccountController
     /** Change your own password. */
     public function password(): void
     {
+        if (! is_manager()) {
+            view('staff/password', ['shell' => 'employee'], 'Change password');
+            return;
+        }
+
         view('auth/password', [], 'Change password');
     }
 

@@ -1,11 +1,11 @@
 <?php if (user_id() !== null): ?>
     <nav class="navbar navbar-expand bg-white border-bottom">
-        <div class="container">
+        <div class="container flex-wrap gap-2">
             <a class="navbar-brand fw-bold text-success" href="<?= url('/') ?>">
                 <?= APP_NAME ?>
             </a>
 
-            <ul class="navbar-nav me-auto">
+            <ul class="navbar-nav me-auto flex-wrap">
                 <li class="nav-item"><a class="nav-link" href="<?= url('/overview') ?>">Overview</a></li>
                 <?php if (is_manager()): ?>
                     <li class="nav-item"><a class="nav-link" href="<?= url('/calendar') ?>">Schedule</a></li>

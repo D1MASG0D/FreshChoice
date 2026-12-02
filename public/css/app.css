@@ -99,3 +99,8 @@ body {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.list-group-item.active {
+    background-color: #28752b;
+    border-color: #28752b;
+}

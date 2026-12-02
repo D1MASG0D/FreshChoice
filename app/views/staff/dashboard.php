@@ -122,7 +122,7 @@ unset($_SESSION['flashes']);
 
         <form method="post" action="<?= url('/logout') ?>" class="emp-inline-form">
             <?= csrf_field() ?>
-            <button class="menu-link red" type="submit" style="width:100%;">
+            <button class="menu-link red" type="submit" style="width:calc(100% - 32px); box-sizing:border-box;">
                 <i class="bi bi-box-arrow-right"></i>
                 Log Out
             </button>
