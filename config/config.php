@@ -8,6 +8,11 @@ const APP_NAME        = 'FreshChoice';
 const SHIFT_MIN_REST  = 11; // hours between the end of one shift and the start of the next
 const MAX_WEEKS_AHEAD = 8;  // how far into the future a shift may be planned
 
+const RESET_MINUTES   = 60;
+const MAIL_ENABLED    = false;
+const MAIL_FROM       = 'no-reply@freshchoice.nl';
+const APP_HOST        = 'http://localhost';
+
 define('BASE_PATH', dirname(__DIR__)); // the FreshChoice folder on disk
 
 /**

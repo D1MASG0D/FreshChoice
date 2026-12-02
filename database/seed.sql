@@ -59,3 +59,46 @@ INSERT INTO shift_post (shift_id, store_id, shift_date, start_time, end_time, po
 (NULL, 1, '2026-11-29', '14:00:00', '21:00:00', 1, NULL, 'open'),
 (2,    2, '2026-11-26', '12:00:00', '20:00:00', 3, 11,   'claimed'),
 (NULL, 3, '2026-11-30', '09:00:00', '17:00:00', 6, NULL, 'open');
+
+-- Additional approved availability slots across all 7 weekdays for Auto-Suggest & Auto-Fill Week
+INSERT INTO availability (user_id, weekday, start_time, end_time, status, reviewed_by) VALUES
+(2, 2, '09:00:00', '17:00:00', 'approved', 1),
+(2, 3, '09:00:00', '20:00:00', 'approved', 1),
+(2, 6, '07:00:00', '17:00:00', 'approved', 1),
+(4, 4, '08:00:00', '18:00:00', 'approved', 1),
+(4, 5, '08:00:00', '18:00:00', 'approved', 1),
+(6, 1, '08:00:00', '18:00:00', 'approved', 1),
+(6, 3, '08:00:00', '18:00:00', 'approved', 1),
+(6, 5, '08:00:00', '18:00:00', 'approved', 1),
+(6, 6, '09:00:00', '18:00:00', 'approved', 1),
+(7, 2, '12:00:00', '21:00:00', 'approved', 1),
+(7, 4, '08:00:00', '18:00:00', 'approved', 1),
+(7, 7, '10:00:00', '19:00:00', 'approved', 1),
+(11, 1, '12:00:00', '21:00:00', 'approved', 5),
+(11, 2, '08:00:00', '18:00:00', 'approved', 5),
+(11, 4, '08:00:00', '18:00:00', 'approved', 5),
+(11, 6, '08:00:00', '18:00:00', 'approved', 5),
+(12, 3, '12:00:00', '21:00:00', 'approved', 5),
+(12, 4, '12:00:00', '21:00:00', 'approved', 5),
+(12, 5, '10:00:00', '20:00:00', 'approved', 5),
+(13, 1, '09:00:00', '18:00:00', 'approved', 5),
+(13, 7, '10:00:00', '19:00:00', 'approved', 5),
+(15, 1, '08:00:00', '18:00:00', 'approved', 10),
+(15, 3, '08:00:00', '18:00:00', 'approved', 10),
+(15, 5, '08:00:00', '18:00:00', 'approved', 10),
+(16, 2, '08:00:00', '18:00:00', 'approved', 10),
+(16, 4, '08:00:00', '18:00:00', 'approved', 10),
+(16, 6, '08:00:00', '18:00:00', 'approved', 10),
+(17, 1, '12:00:00', '21:00:00', 'approved', 10),
+(17, 7, '09:00:00', '18:00:00', 'approved', 10),
+(18, 2, '12:00:00', '21:00:00', 'approved', 10),
+(18, 5, '12:00:00', '21:00:00', 'approved', 10),
+(19, 4, '08:00:00', '18:00:00', 'approved', 10),
+(20, 7, '09:00:00', '18:00:00', 'approved', 10);
+
+-- Default store chat groups + Managers group
+INSERT INTO chat_group (name, store_id) VALUES
+('Flagship team', 1),
+('Noord team', 2),
+('Zuid team', 3),
+('Managers', NULL);

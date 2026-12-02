@@ -71,7 +71,79 @@ class ShiftPostController
         view('staff/posts', [
             'posts' => $this->posts->open_for_store((int) $user['store_id']),
             'store' => $this->stores->find((int) $user['store_id']),
+            'shell' => 'employee',
         ], 'Open shifts');
+    }
+
+    /** FR-06: Employee claims an open shift (first-come, first-served with conflict check). */
+    public function claim(): void
+    {
+        check_csrf();
+
+        $postId = (int) ($_POST['post_id'] ?? 0);
+        $post   = $this->posts->find($postId);
+        $user   = $this->users->find((int) user_id());
+
+        if ($post === null || $user === null || $post['status'] !== 'open') {
+            flash('That open shift is no longer available.', 'danger');
+            redirect('/open-shifts');
+        }
+
+        if ((int) $post['store_id'] !== (int) $user['store_id']) {
+            flash('You can only claim open shifts for your own store.', 'danger');
+            redirect('/open-shifts');
+        }
+
+        $checker = new ConflictChecker($this->db);
+        $result  = $checker->check([
+            'user_id'    => (int) user_id(),
+            'store_id'   => (int) $post['store_id'],
+            'work_date'  => $post['work_date'],
+            'start_time' => $post['start_time'],
+            'end_time'   => $post['end_time'],
+        ]);
+
+        if ($result['errors'] !== []) {
+            flash('Cannot claim ' . day_label($post['work_date']) . ': ' . implode(' ', $result['errors']), 'danger');
+            redirect('/open-shifts');
+        }
+
+        $shifts = new Shift($this->db);
+        $this->db->beginTransaction();
+
+        try {
+            if ($this->posts->take_slot($postId, (int) user_id()) === 0) {
+                $this->db->rollBack();
+                flash('Someone else claimed that shift first.', 'danger');
+                redirect('/open-shifts');
+            }
+
+            $slot = [
+                'store_id'   => (int) $post['store_id'],
+                'user_id'    => (int) user_id(),
+                'work_date'  => $post['work_date'],
+                'start_time' => $post['start_time'],
+                'end_time'   => $post['end_time'],
+            ];
+
+            if ($post['shift_id'] !== null) {
+                $shiftId = (int) $post['shift_id'];
+                $shifts->update($shiftId, $slot);
+            } else {
+                $shiftId = $shifts->create($slot);
+            }
+
+            (new AuditLog($this->db))->write(user_id(), 'open shift claimed', 'shift', $shiftId);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+
+        flash('Shift claimed for ' . day_label($post['work_date']) . ' (' . hhmm($post['start_time']) . '–' . hhmm($post['end_time']) . ')!');
+        redirect('/my-schedule?week=' . monday_of($post['work_date']));
     }
 
     /** The manager page, with the form values and any error list. */

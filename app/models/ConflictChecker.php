@@ -47,6 +47,25 @@ class ConflictChecker extends Model
         $newStart = new DateTimeImmutable($date . ' ' . $shift['start_time']);
         $newEnd   = new DateTimeImmutable($date . ' ' . $shift['end_time']);
 
+        // 0. An approved day off blocks the assignment outright.
+        $dayOff = $this->row(
+            "SELECT start_date, end_date
+             FROM request
+             WHERE user_id = :user
+               AND status = 'approved'
+               AND start_date <= :d1
+               AND end_date >= :d2
+             LIMIT 1",
+            ['user' => $userId, 'd1' => $date, 'd2' => $date]
+        );
+
+        if ($dayOff !== null) {
+            $errors[] = $dayOff['start_date'] === $date && $dayOff['end_date'] === $date
+                ? 'This employee has an approved day off on ' . day_label($date) . '.'
+                : 'This employee is on approved leave from ' . day_label($dayOff['start_date'])
+                    . ' to ' . day_label($dayOff['end_date']) . '.';
+        }
+
         foreach ($nearby as $other) {
             $otherStart = new DateTimeImmutable($other['work_date'] . ' ' . $other['start_time']);
             $otherEnd   = new DateTimeImmutable($other['work_date'] . ' ' . $other['end_time']);

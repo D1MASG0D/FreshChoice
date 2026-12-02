@@ -1,38 +1,61 @@
-<?php /** FR-03: the signed-in employee's own shifts for one week. */ ?>
+<?php
+/** FR-03: Employee My Schedule (Alya's schedule.html wired live to freshchoice_db.shift + store). */
+$employeeName = (string) ($_SESSION['name'] ?? 'Employee');
+?>
+<div class="phone">
 
-<div class="page-head">
-    <h1>My schedule</h1>
-    <div class="page-sub">
-        Week of <?= e(day_label($days[0])) ?> &ndash; <?= e(day_label($days[6])) ?>
-    </div>
-</div>
+    <header>
+        <div class="page-heading">
+            <a href="<?= url('/overview') ?>" aria-label="Back to dashboard">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h1>My Schedule</h1>
+        </div>
 
-<div class="d-flex flex-wrap justify-content-center gap-2 mb-3 week-nav">
-    <a class="fc-button" href="<?= url('/my-schedule?week=' . $previous) ?>">&larr; Previous</a>
-    <a class="fc-button" href="<?= url('/my-schedule?week=' . $next) ?>">Next &rarr;</a>
-</div>
+        <div class="employee">
+            <div class="avatar">
+                <i class="bi bi-person"></i>
+            </div>
+            <div>
+                <strong class="employee-name"><?= e($employeeName) ?></strong>
+                <p>Hours this week: <strong><?= e(number_format($totalHours, 1)) ?> h</strong></p>
+            </div>
+        </div>
+    </header>
 
-<div class="fc-banner">
-    <span>Hours this week</span>
-    <strong><?= e(number_format($totalHours, 1)) ?> h</strong>
-</div>
+    <main class="page-content">
+        <div class="week">
+            <a href="<?= url('/my-schedule?week=' . $previous) ?>" aria-label="Previous week">
+                <i class="bi bi-chevron-left"></i>
+            </a>
 
-<?php if ($shifts === []): ?>
-    <div class="card">
-        <div class="card-body text-muted">No shifts scheduled for you this week.</div>
-    </div>
-<?php else: ?>
-    <div class="row g-3">
-        <?php foreach ($shifts as $shift): ?>
-            <div class="col-md-6 col-lg-4">
-                <div class="card day-card h-100">
-                    <div class="card-body">
-                        <div class="text-muted small"><?= e(day_label($shift['work_date'])) ?></div>
-                        <div class="h5 mb-1"><?= e(hhmm($shift['start_time'])) ?>–<?= e(hhmm($shift['end_time'])) ?></div>
-                        <div class="text-muted small">Store #<?= (int) $shift['store_id'] ?></div>
-                    </div>
+            <strong><?= e(day_label($days[0])) ?> – <?= e(day_label($days[6])) ?></strong>
+
+            <a href="<?= url('/my-schedule?week=' . $next) ?>" aria-label="Next week">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+
+        <?php if ($shifts === []): ?>
+            <div class="notification">
+                <i class="bi bi-calendar-x"></i>
+                <div>
+                    <h3>No shifts scheduled</h3>
+                    <p>You have no shifts assigned for this week.</p>
                 </div>
             </div>
-        <?php endforeach; ?>
-    </div>
-<?php endif; ?>
+        <?php else: ?>
+            <?php foreach ($shifts as $shift): ?>
+                <div class="notification">
+                    <i class="bi bi-calendar-week"></i>
+                    <div>
+                        <h3><?= e(day_label($shift['work_date'])) ?></h3>
+                        <p><strong><?= e(hhmm($shift['start_time'])) ?>–<?= e(hhmm($shift['end_time'])) ?></strong></p>
+                        <p><?= e($shift['store_name'] ?? ('Store #' . (int) $shift['store_id'])) ?></p>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </main>
+
+</div>

@@ -33,7 +33,9 @@ class ReviewController
             'requests' => $storeId > 0 ? $this->requests->pending_for_store($storeId) : [],
             'slots'    => $storeId > 0 ? $this->availability->pending_for_store($storeId) : [],
             'store'    => $storeId > 0 ? $this->stores->find($storeId) : null,
-        ], 'Review requests');
+            'shell'    => 'niya',
+            'niyaCss'  => 'requests.css',
+        ], 'Employee day off requests');
     }
 
     /** Approve or reject one day-off request. */

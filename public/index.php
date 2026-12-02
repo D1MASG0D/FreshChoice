@@ -79,17 +79,22 @@ $routes = [
     'POST /login'        => ['AuthController', 'login', 'public'],
     'POST /logout'       => ['AuthController', 'logout', 'any'],
 
-    'GET /calendar'      => ['ScheduleController', 'calendar', 'manager'],
-    'GET /shift/new'     => ['ScheduleController', 'create', 'manager'],
-    'POST /shift/save'   => ['ScheduleController', 'store', 'manager'],
+    'GET /calendar'            => ['ScheduleController', 'calendar', 'manager'],
+    'POST /calendar/auto-fill' => ['ScheduleController', 'autoFill', 'manager'],
+    'GET /shift/new'          => ['ScheduleController', 'create', 'manager'],
+    'POST /shift/suggest'     => ['ScheduleController', 'suggest', 'manager'],
+    'GET /shift/suggest-json' => ['ScheduleController', 'suggestJson', 'manager'],
+    'POST /shift/save'        => ['ScheduleController', 'store', 'manager'],
     'GET /shift/edit'    => ['ScheduleController', 'edit', 'manager'],
     'POST /shift/delete' => ['ScheduleController', 'destroy', 'manager'],
 
     'GET /posts'         => ['ShiftPostController', 'create', 'manager'],
     'POST /posts/save'   => ['ShiftPostController', 'store', 'manager'],
 
-    'GET /my-schedule'   => ['ScheduleController', 'mySchedule', 'employee'],
-    'GET /open-shifts'   => ['ShiftPostController', 'index', 'employee'],
+    'GET /my-schedule'       => ['ScheduleController', 'mySchedule', 'employee'],
+    'GET /open-shifts'       => ['ShiftPostController', 'index', 'employee'],
+    'POST /open-shifts/claim'=> ['ShiftPostController', 'claim', 'employee'],
+    'GET /profile'           => ['AccountController', 'profile', 'employee'],
 
     // An employee asks; a manager answers.
     'GET /requests'             => ['RequestController', 'dayOff', 'employee'],
@@ -104,8 +109,23 @@ $routes = [
     'GET /accounts'         => ['AccountController', 'index', 'manager'],
     'POST /accounts/save'   => ['AccountController', 'store', 'manager'],
     'POST /accounts/reset'  => ['AccountController', 'resetPassword', 'manager'],
+    'GET /manager-account'  => ['AccountController', 'managerAccount', 'manager'],
     'GET /password'         => ['AccountController', 'password', 'any'],
     'POST /password/save'   => ['AccountController', 'changePassword', 'any'],
+
+    // Sebi's should-haves: password reset, group chat, and shift change proposals.
+    'GET /forgot'                 => ['PasswordResetController', 'forgot', 'public'],
+    'POST /forgot'                => ['PasswordResetController', 'send', 'public'],
+    'GET /reset'                  => ['PasswordResetController', 'show', 'public'],
+    'POST /reset'                 => ['PasswordResetController', 'save', 'public'],
+    'GET /chat'                   => ['ChatController', 'index', 'any'],
+    'POST /chat/send'             => ['ChatController', 'send', 'any'],
+    'GET /chat/messages'          => ['ChatController', 'messages', 'any'],
+    'GET /shift-changes'          => ['ShiftChangeController', 'index', 'employee'],
+    'POST /shift-changes/respond' => ['ShiftChangeController', 'respond', 'employee'],
+    'GET /changes'                => ['ShiftChangeController', 'manage', 'manager'],
+    'POST /changes/send'          => ['ShiftChangeController', 'send', 'manager'],
+    'POST /changes/cancel'        => ['ShiftChangeController', 'cancel', 'manager'],
 ];
 
 if (! isset($routes[$key])) {

@@ -120,6 +120,7 @@ class RequestController
             'requests' => $this->requests->for_user((int) user_id()),
             'values'   => array_merge($defaults, $values),
             'errors'   => $errors,
+            'shell'    => 'employee',
         ], 'Day off requests');
     }
 
@@ -136,6 +137,7 @@ class RequestController
             'slots'  => $this->availability->for_user((int) user_id()),
             'values' => array_merge($defaults, $values),
             'errors' => $errors,
+            'shell'  => 'employee',
         ], 'My availability');
     }
 }

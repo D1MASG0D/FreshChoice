@@ -11,6 +11,13 @@
     <a class="fc-button" href="<?= url('/calendar?week=' . $previous . '&store=' . $storeId) ?>">&larr; Previous</a>
     <a class="fc-button" href="<?= url('/calendar?week=' . $next . '&store=' . $storeId) ?>">Next &rarr;</a>
     <a class="fc-button fc-button-solid" href="<?= url('/shift/new') ?>">Assign a shift</a>
+    <form method="post" action="<?= url('/calendar/auto-fill') ?>" class="d-inline"
+          onsubmit="return confirm('Auto-fill understaffed days this week using approved employee availabilities?');">
+        <?= csrf_field() ?>
+        <input type="hidden" name="week" value="<?= e($monday) ?>">
+        <input type="hidden" name="store" value="<?= (int) $storeId ?>">
+        <button type="submit" class="fc-button fc-button-solid">Auto-fill week</button>
+    </form>
 </div>
 
 <form class="row g-2 align-items-end mb-3" method="get" action="<?= url('/calendar') ?>">

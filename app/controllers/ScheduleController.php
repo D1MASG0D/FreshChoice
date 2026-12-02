@@ -56,10 +56,100 @@ class ScheduleController
         ], 'Schedule');
     }
 
-    /** The empty assign form. */
+    /** Auto-fill understaffed days of the selected week based on approved employee availabilities. */
+    public function autoFill(): void
+    {
+        check_csrf();
+
+        $week    = trim($_POST['week'] ?? '');
+        $monday  = preg_match('/^\d{4}-\d{2}-\d{2}$/', $week) ? monday_of($week) : monday_of(date('Y-m-d'));
+        $storeId = (int) ($_POST['store'] ?? 0);
+
+        $scheduler = new AutoScheduler($this->db);
+        $result    = $scheduler->autoFillWeek($monday, $storeId, (int) user_id());
+
+        if ($result['created'] > 0) {
+            flash('Auto-filled ' . $result['created'] . ' shift(s) based on approved employee availabilities.');
+        } else {
+            flash('No additional shifts were added (days are already staffed or no eligible available staff left).', 'warning');
+        }
+
+        redirect('/calendar?week=' . $monday . '&store=' . $storeId);
+    }
+
+    /** The empty assign form (defaults to manager's store so live suggestions load immediately). */
     public function create(): void
     {
-        $this->form([], [], 0);
+        $storeId = (int) ($_SESSION['store_id'] ?? 1);
+        $this->form(['store_id' => $storeId], [], 0);
+    }
+
+    /** Live JSON endpoint for real-time availability suggestions on the Assign Shift form. */
+    public function suggestJson(): void
+    {
+        header('Content-Type: application/json; charset=UTF-8');
+
+        $storeId   = (int) ($_GET['store_id'] ?? 0);
+        $workDate  = trim($_GET['work_date'] ?? '');
+        $startTime = trim($_GET['start_time'] ?? '');
+        $endTime   = trim($_GET['end_time'] ?? '');
+        $shiftId   = (int) ($_GET['shift_id'] ?? 0);
+
+        if ($this->stores->find($storeId) === null || date_error($workDate) !== null || time_error($startTime, $endTime) !== null) {
+            echo json_encode(['candidates' => [], 'total_employees' => 0, 'invalid' => true]);
+            return;
+        }
+
+        $scheduler = new AutoScheduler($this->db);
+        echo json_encode($scheduler->suggest($storeId, $workDate, $startTime, $endTime, $shiftId));
+    }
+
+    /** Auto-suggest the best available employee for the chosen store, date and time. */
+    public function suggest(): void
+    {
+        check_csrf();
+
+        $shiftId = (int) ($_POST['shift_id'] ?? 0);
+        $input   = [
+            'store_id'   => (int) ($_POST['store_id'] ?? 0),
+            'user_id'    => (int) ($_POST['user_id'] ?? 0),
+            'work_date'  => trim($_POST['work_date'] ?? ''),
+            'start_time' => trim($_POST['start_time'] ?? ''),
+            'end_time'   => trim($_POST['end_time'] ?? ''),
+        ];
+
+        $errors = [];
+        if ($this->stores->find($input['store_id']) === null) {
+            $errors[] = 'Choose a store first to auto-suggest an employee.';
+        }
+        $dateProblem = date_error($input['work_date']);
+        if ($dateProblem !== null) {
+            $errors[] = $dateProblem;
+        }
+        $timeProblem = time_error($input['start_time'], $input['end_time']);
+        if ($timeProblem !== null) {
+            $errors[] = $timeProblem;
+        }
+
+        if ($errors !== []) {
+            $this->form($input, $errors, $shiftId);
+            return;
+        }
+
+        $scheduler   = new AutoScheduler($this->db);
+        $suggestions = $scheduler->suggest(
+            $input['store_id'],
+            $input['work_date'],
+            $input['start_time'],
+            $input['end_time'],
+            $shiftId
+        );
+
+        if ($suggestions['candidates'] !== []) {
+            $input['user_id'] = (int) $suggestions['candidates'][0]['id'];
+        }
+
+        $this->form($input, [], $shiftId, $suggestions);
     }
 
     /** The same form, filled with the shift being changed. */
@@ -141,6 +231,7 @@ class ScheduleController
             'totalHours' => $totalHours,
             'previous'   => date('Y-m-d', strtotime($monday . ' -7 days')),
             'next'       => date('Y-m-d', strtotime($monday . ' +7 days')),
+            'shell'      => 'employee',
         ], 'My schedule');
     }
 
@@ -240,7 +331,7 @@ class ScheduleController
     }
 
     /** Show the form with the values the manager typed and the error list. */
-    private function form(array $values, array $errors, int $shiftId): void
+    private function form(array $values, array $errors, int $shiftId, ?array $suggestions = null): void
     {
         $defaults = [
             'store_id'   => 0,
@@ -251,13 +342,14 @@ class ScheduleController
         ];
 
         view('manager/shift_form', [
-            'values'    => array_merge($defaults, $values),
-            'errors'    => $errors,
-            'shiftId'   => $shiftId,
-            'stores'    => $this->stores->all(),
-            'employees' => $this->users->employees(),
-            'minDate'   => date('Y-m-d'),
-            'maxDate'   => date('Y-m-d', strtotime('+' . MAX_WEEKS_AHEAD . ' weeks')),
+            'values'      => array_merge($defaults, $values),
+            'errors'      => $errors,
+            'shiftId'     => $shiftId,
+            'stores'      => $this->stores->all(),
+            'employees'   => $this->users->employees(),
+            'suggestions' => $suggestions,
+            'minDate'     => date('Y-m-d'),
+            'maxDate'     => date('Y-m-d', strtotime('+' . MAX_WEEKS_AHEAD . ' weeks')),
         ], $shiftId > 0 ? 'Change a shift' : 'Assign a shift');
     }
 

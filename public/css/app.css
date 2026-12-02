@@ -72,3 +72,30 @@ body {
         display: none !important;
     }
 }
+
+/* chat */
+.chat-box {
+    height: 420px;
+    overflow-y: auto;
+    background: #f7faf6;
+}
+.chat-msg {
+    max-width: 75%;
+    margin-bottom: .75rem;
+    padding: .5rem .75rem;
+    border: 1px solid #e3ece1;
+    border-radius: .5rem;
+    background: #fff;
+}
+.chat-msg.mine {
+    margin-left: auto;
+    background: #e6f4e3;
+}
+.chat-meta {
+    font-size: .75rem;
+    color: #5a6b60;
+}
+.chat-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

@@ -58,13 +58,14 @@ class Shift extends Model
     public function for_employee(int $userId, string $from, string $to, int $exceptId = 0): array
     {
         return $this->rows(
-            'SELECT shift_id AS id, user_id, store_id, shift_date AS work_date,
-                    start_time, end_time
-             FROM shift
-             WHERE user_id = :user
-               AND shift_date BETWEEN :from AND :to
-               AND shift_id <> :except
-             ORDER BY shift_date, start_time',
+            'SELECT s.shift_id AS id, s.user_id, s.store_id, st.name AS store_name,
+                    s.shift_date AS work_date, s.start_time, s.end_time
+             FROM shift s
+             JOIN store st ON st.store_id = s.store_id
+             WHERE s.user_id = :user
+               AND s.shift_date BETWEEN :from AND :to
+               AND s.shift_id <> :except
+             ORDER BY s.shift_date, s.start_time',
             ['user' => $userId, 'from' => $from, 'to' => $to, 'except' => $exceptId]
         );
     }

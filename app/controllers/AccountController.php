@@ -93,6 +93,33 @@ class AccountController
         redirect('/');
     }
 
+    /** FR-15: Employee's own personal information page (Alya's design). */
+    public function profile(): void
+    {
+        $user  = $this->users->find((int) user_id());
+        $store = $user ? $this->stores->find((int) $user['store_id']) : null;
+
+        view('staff/profile', [
+            'user'  => $user,
+            'store' => $store,
+            'shell' => 'employee',
+        ], 'Personal Information');
+    }
+
+    /** Manager's own account profile page (Niya's manager-account.htm). */
+    public function managerAccount(): void
+    {
+        $user  = $this->users->find((int) user_id());
+        $store = $user ? $this->stores->find((int) $user['store_id']) : null;
+
+        view('manager/account', [
+            'user'    => $user,
+            'store'   => $store,
+            'shell'   => 'niya',
+            'niyaCss' => 'manager-account.css',
+        ], 'Manager account');
+    }
+
     /** Give somebody in your store a temporary password. */
     public function resetPassword(): void
     {
@@ -123,8 +150,9 @@ class AccountController
             'stores'   => $this->stores->all(),
             'values'   => $values,
             'errors'   => $errors,
-            'shell'    => 'account',
-        ], 'Accounts');
+            'shell'    => 'niya',
+            'niyaCss'  => 'create-employee2.css',
+        ], 'Create employee account');
     }
 
     /** Every field of the form, cleaned, with the types the database needs. */

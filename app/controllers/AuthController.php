@@ -36,22 +36,26 @@ class AuthController
             redirect('/login');
         }
 
-        $tiles = is_manager()
-            ? [
-                ['label' => 'CALENDAR', 'path' => '/calendar'],
-                ['label' => 'ASSIGN A SHIFT', 'path' => '/shift/new'],
-                ['label' => 'SHIFT POSTS', 'path' => '/posts'],
-                ['label' => 'REVIEW REQUESTS', 'path' => '/review'],
-                ['label' => 'ACCOUNTS', 'path' => '/accounts'],
-            ]
-            : [
-                ['label' => 'MY SCHEDULE', 'path' => '/my-schedule'],
-                ['label' => 'OPEN SHIFTS', 'path' => '/open-shifts'],
-                ['label' => 'DAY OFF REQUESTS', 'path' => '/requests'],
-                ['label' => 'MY AVAILABILITY', 'path' => '/availability'],
-            ];
+        if (! is_manager()) {
+            $storeId    = (int) ($_SESSION['store_id'] ?? 0);
+            $openShifts = $storeId > 0 ? (new ShiftPost(db()))->open_for_store($storeId) : [];
 
-        view('overview', ['tiles' => $tiles, 'shell' => 'overview'], 'Overview');
+            view('staff/dashboard', [
+                'employeeName'   => (string) ($_SESSION['name'] ?? 'Employee'),
+                'openShiftCount' => count($openShifts),
+                'shell'          => 'employee',
+            ], 'FreshChoice Employee');
+            return;
+        }
+
+        $storeId      = (int) ($_SESSION['store_id'] ?? 0);
+        $pendingCount = $storeId > 0 ? count((new LeaveRequest(db()))->pending_for_store($storeId)) : 0;
+
+        view('overview', [
+            'pendingCount' => $pendingCount,
+            'shell'        => 'niya',
+            'niyaCss'      => 'overview2.css',
+        ], 'Overview');
     }
 
     /** Show the sign-in form. */
@@ -61,7 +65,10 @@ class AuthController
             redirect('/');
         }
 
-        view('auth/login', ['shell' => 'auth'], 'Sign in');
+        view('auth/login', [
+            'shell'   => 'niya',
+            'niyaCss' => 'login2.css',
+        ], 'Sign in');
     }
 
     /** Check the e-mail and password through AuthService, then go home. */
