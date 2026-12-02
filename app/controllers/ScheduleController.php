@@ -53,7 +53,9 @@ class ScheduleController
             'storeId'  => $storeId,
             'previous' => date('Y-m-d', strtotime($monday . ' -7 days')),
             'next'     => date('Y-m-d', strtotime($monday . ' +7 days')),
-        ], 'Schedule');
+            'shell'    => 'niya',
+            'niyaCss'  => 'requests.css',
+        ], 'Calendar');
     }
 
     /** Auto-fill understaffed days of the selected week based on approved employee availabilities. */
