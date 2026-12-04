@@ -21,21 +21,24 @@ $activePage = 'account';
 
         <div class="account">
             <div class="profile">
-                <div class="avatar" aria-hidden="true" style="display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; color:#153f30; overflow:hidden;">
-                    <?php if ($avatarUrl !== ''): ?>
-                        <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
-                    <?php else: ?>
-                        <?= e($initials) ?>
-                    <?php endif; ?>
-                </div>
+                <form method="post" action="<?= url('/profile/photo') ?>" enctype="multipart/form-data" style="margin:0;">
+                    <?= csrf_field() ?>
+                    <input type="file" id="managerPhotoInput" name="photo" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()">
+                    <label for="managerPhotoInput" class="avatar-picker" title="Change profile photo" style="position:relative; display:inline-block; cursor:pointer;">
+                        <div class="avatar" aria-hidden="true" style="display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; color:#153f30; overflow:hidden;">
+                            <?php if ($avatarUrl !== ''): ?>
+                                <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
+                            <?php else: ?>
+                                <?= e($initials) ?>
+                            <?php endif; ?>
+                        </div>
+                        <span class="avatar-edit-badge" aria-hidden="true" style="position:absolute; right:4px; bottom:4px; width:36px; height:36px; border-radius:50%; background:#2e7d32; color:#fff; border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-size:15px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+                            <i class="bi bi-pencil-fill"></i>
+                        </span>
+                    </label>
+                </form>
                 <p class="profile-name"><?= e($fullName) ?></p>
                 <p class="profile-role">Manager · <?= e($store['name'] ?? '') ?></p>
-
-                <form method="post" action="<?= url('/profile/photo') ?>" enctype="multipart/form-data" style="margin-top:12px; display:flex; flex-direction:column; align-items:center; gap:8px;">
-                    <?= csrf_field() ?>
-                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required style="font-size:12px; max-width:210px;">
-                    <button type="submit" style="padding:7px 16px; border-radius:999px; border:none; background:#2e7d32; color:#fff; font-weight:600; font-size:13px; cursor:pointer;">Upload Photo</button>
-                </form>
             </div>
 
             <section class="info-card" aria-labelledby="personal-title">

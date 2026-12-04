@@ -19,21 +19,24 @@ $flashes   = take_flashes();
 
     <main class="page-content">
         <div class="profile-summary" style="text-align:center; margin-bottom:20px;">
-            <div class="large-avatar" style="margin:0 auto 10px; overflow:hidden;">
-                <?php if ($avatarUrl !== ''): ?>
-                    <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
-                <?php else: ?>
-                    <i class="bi bi-person"></i>
-                <?php endif; ?>
-            </div>
+            <form method="post" action="<?= url('/profile/photo') ?>" enctype="multipart/form-data" style="margin:0;">
+                <?= csrf_field() ?>
+                <input type="file" id="employeePhotoInput" name="photo" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()">
+                <label for="employeePhotoInput" title="Change profile photo" style="position:relative; display:inline-block; cursor:pointer; margin-bottom:10px;">
+                    <div class="large-avatar" style="margin:0; overflow:hidden;">
+                        <?php if ($avatarUrl !== ''): ?>
+                            <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
+                        <?php else: ?>
+                            <i class="bi bi-person"></i>
+                        <?php endif; ?>
+                    </div>
+                    <span aria-hidden="true" style="position:absolute; right:0; bottom:0; width:32px; height:32px; border-radius:50%; background:#2e7d32; color:#fff; border:2.5px solid #fff; display:flex; align-items:center; justify-content:center; font-size:13px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+                        <i class="bi bi-pencil-fill"></i>
+                    </span>
+                </label>
+            </form>
             <h2 class="employee-name"><?= e($fullName) ?></h2>
             <p><?= e(ucfirst($user['role'] ?? 'employee')) ?></p>
-
-            <form method="post" action="<?= url('/profile/photo') ?>" enctype="multipart/form-data" style="margin-top:12px; display:flex; flex-direction:column; align-items:center; gap:8px;">
-                <?= csrf_field() ?>
-                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required style="font-size:13px; max-width:250px;">
-                <button type="submit" class="green-button" style="width:auto; padding:8px 20px; margin:0;">Upload Profile Photo</button>
-            </form>
         </div>
 
         <div class="information">
