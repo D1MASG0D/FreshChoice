@@ -82,4 +82,13 @@ class User extends Model
 
         return (int) $this->db->lastInsertId();
     }
+
+    /** Save the relative path of a user's uploaded profile photo. */
+    public function update_profile_image(int $userId, ?string $path): void
+    {
+        $this->execute(
+            'UPDATE user SET profile_image = :path WHERE user_id = :id',
+            ['path' => $path, 'id' => $userId]
+        );
+    }
 }

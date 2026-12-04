@@ -41,6 +41,8 @@ CREATE TABLE user (
     email VARCHAR(100) NOT NULL UNIQUE,
     phone_number VARCHAR(20) NULL DEFAULT NULL,
     contract_hours TINYINT UNSIGNED NOT NULL DEFAULT 16,
+    hourly_rate DECIMAL(5,2) NOT NULL DEFAULT 14.00,
+    profile_image VARCHAR(255) NULL DEFAULT NULL,
     password_hash VARCHAR(255) NOT NULL,
     FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE RESTRICT
 );
@@ -169,12 +171,14 @@ CREATE TABLE message (
     receiver_id INT UNSIGNED NULL,
     body VARCHAR(1000) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at DATETIME NULL DEFAULT NULL,
     CHECK (
         (group_id IS NOT NULL AND receiver_id IS NULL)
         OR (group_id IS NULL AND receiver_id IS NOT NULL)
     ),
     INDEX idx_message_group (group_id, message_id),
     INDEX idx_message_private (user_id, receiver_id, message_id),
+    INDEX idx_message_inbox (receiver_id, read_at),
     FOREIGN KEY (group_id) REFERENCES chat_group(group_id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
     FOREIGN KEY (receiver_id) REFERENCES user(user_id) ON DELETE CASCADE

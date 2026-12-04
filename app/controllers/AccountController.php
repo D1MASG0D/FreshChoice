@@ -125,6 +125,71 @@ class AccountController
         ], 'Manager account');
     }
 
+    /** Secure profile photo upload for both employees and managers (JPG/PNG/WebP, max 2 MB). */
+    public function uploadPhoto(): void
+    {
+        check_csrf();
+
+        $backUrl = is_manager() ? '/manager-account' : '/profile';
+        $file    = $_FILES['photo'] ?? null;
+
+        if (! is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            flash('Please choose an image file to upload.', 'danger');
+            redirect($backUrl);
+        }
+
+        if (($file['size'] ?? 0) > 2 * 1024 * 1024) {
+            flash('Profile photo must be smaller than 2 MB.', 'danger');
+            redirect($backUrl);
+        }
+
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        $finfo   = new finfo(FILEINFO_MIME_TYPE);
+        $mime    = $finfo->file($tmpPath);
+
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+        ];
+
+        if (! isset($allowed[$mime])) {
+            flash('Only JPG, PNG, and WebP images are allowed.', 'danger');
+            redirect($backUrl);
+        }
+
+        $avatarDir = BASE_PATH . '/public/images/avatars';
+        if (! is_dir($avatarDir)) {
+            mkdir($avatarDir, 0755, true);
+        }
+
+        $uid      = (int) user_id();
+        $filename = 'user_' . $uid . '_' . bin2hex(random_bytes(6)) . '.' . $allowed[$mime];
+        $destPath = $avatarDir . '/' . $filename;
+
+        if (! move_uploaded_file($tmpPath, $destPath)) {
+            flash('Could not save the uploaded photo. Please try again.', 'danger');
+            redirect($backUrl);
+        }
+
+        // Remove old avatar file cleanly if it lives inside images/avatars/.
+        $current = $this->users->find($uid);
+        $oldRel  = (string) ($current['profile_image'] ?? '');
+        if ($oldRel !== '' && str_starts_with($oldRel, 'images/avatars/')) {
+            $oldFull = BASE_PATH . '/public/' . $oldRel;
+            if (is_file($oldFull)) {
+                @unlink($oldFull);
+            }
+        }
+
+        $relPath = 'images/avatars/' . $filename;
+        $this->users->update_profile_image($uid, $relPath);
+        (new AuditLog($this->db))->write($uid, 'profile photo updated', 'user', $uid);
+
+        flash('Profile photo updated!');
+        redirect($backUrl);
+    }
+
     /** Give somebody in your store a temporary password. */
     public function resetPassword(): void
     {

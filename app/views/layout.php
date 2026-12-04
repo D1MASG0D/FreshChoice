@@ -35,10 +35,30 @@ if ($shell === 'employee'): ?>
         .week a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; }
         .week a:hover { background: rgba(0,0,0,0.06); }
         form.emp-inline-form { margin: 0; width: 100%; }
+        .phone { padding-bottom: 72px; }
+        .emp-bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 430px; background: #fff; border-top: 1px solid #d5e6d3;
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 8px 4px; z-index: 50; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+        }
+        .emp-bottom-nav a {
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            text-decoration: none; color: #395142; font-size: 11px; font-weight: 600; padding: 2px 8px;
+        }
+        .emp-bottom-nav a i { font-size: 20px; }
+        .emp-bottom-nav a:hover { color: #28752b; }
     </style>
 </head>
 <body>
 <?= $content ?>
+<nav class="emp-bottom-nav" aria-label="Mobile navigation">
+    <a href="<?= url('/overview') ?>"><i class="bi bi-house-door"></i><span>Home</span></a>
+    <a href="<?= url('/my-schedule') ?>"><i class="bi bi-calendar-week"></i><span>Schedule</span></a>
+    <a href="<?= url('/open-shifts') ?>"><i class="bi bi-bell"></i><span>Shifts</span></a>
+    <a href="<?= url('/chat') ?>"><i class="bi bi-chat-dots"></i><span>Chat</span></a>
+    <a href="<?= url('/profile') ?>"><i class="bi bi-person-circle"></i><span>Profile</span></a>
+</nav>
 </body>
 </html>
 <?php return; endif;

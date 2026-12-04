@@ -6,7 +6,7 @@ $flashes = take_flashes();
     <h1>OVERVIEW</h1>
 
     <div class="header-icons">
-        <a href="<?= url('/review') ?>" class="header-icon notification-icon" aria-label="Notifications" style="text-decoration:none;">
+        <a href="<?= url('/notifications') ?>" class="header-icon notification-icon" aria-label="Notifications" style="text-decoration:none;">
             <i class="bi bi-bell"></i>
             <?php if (($pendingCount ?? 0) > 0): ?>
                 <span class="notification-count"><?= (int) $pendingCount ?></span>
@@ -35,9 +35,9 @@ $flashes = take_flashes();
             <i class="bi bi-file-earmark-check"></i>
         </a>
 
-        <a href="<?= url('/chat') ?>" class="overview-button" style="text-decoration:none;">
-            <span class="button-text">GROUP CHAT</span>
-            <i class="bi bi-chat-dots"></i>
+        <a href="<?= url('/statistics') ?>" class="overview-button" style="text-decoration:none;">
+            <span class="button-text">STATISTICS</span>
+            <i class="bi bi-bar-chart"></i>
         </a>
 
         <a href="<?= url('/accounts') ?>" class="overview-button" style="text-decoration:none;">
@@ -50,5 +50,9 @@ $flashes = take_flashes();
         <a href="<?= url('/shift/new') ?>" style="padding:10px 20px; border-radius:999px; background:#eaf6e6; border:1px solid #28752b; color:#153f30; text-decoration:none; font-weight:600; font-size:14px;">+ Assign a shift</a>
         <a href="<?= url('/posts') ?>" style="padding:10px 20px; border-radius:999px; background:#eaf6e6; border:1px solid #28752b; color:#153f30; text-decoration:none; font-weight:600; font-size:14px;">Shift posts</a>
         <a href="<?= url('/changes') ?>" style="padding:10px 20px; border-radius:999px; background:#eaf6e6; border:1px solid #28752b; color:#153f30; text-decoration:none; font-weight:600; font-size:14px;">Shift changes</a>
+        <a href="<?= url('/chat') ?>" style="padding:10px 20px; border-radius:999px; background:#eaf6e6; border:1px solid #28752b; color:#153f30; text-decoration:none; font-weight:600; font-size:14px;">Group chat</a>
+        <a href="<?= url('/messages') ?>" style="padding:10px 20px; border-radius:999px; background:#eaf6e6; border:1px solid #28752b; color:#153f30; text-decoration:none; font-weight:600; font-size:14px;">Private messages</a>
+        <a href="<?= url('/hours') ?>" style="padding:10px 20px; border-radius:999px; background:#eaf6e6; border:1px solid #28752b; color:#153f30; text-decoration:none; font-weight:600; font-size:14px;">Hours report</a>
+        <a href="<?= url('/alerts') ?>" style="padding:10px 20px; border-radius:999px; background:#eaf6e6; border:1px solid #28752b; color:#153f30; text-decoration:none; font-weight:600; font-size:14px;">Schedule alerts</a>
     </div>
 </main>

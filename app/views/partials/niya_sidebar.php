@@ -13,7 +13,7 @@ $pendingBadge = $storeId > 0 ? count((new LeaveRequest(db()))->pending_for_store
             </a>
         </li>
         <li>
-            <a href="<?= url('/review') ?>"<?= $activePage === 'notifications' ? ' aria-current="page"' : '' ?>>
+            <a href="<?= url('/notifications') ?>"<?= $activePage === 'notifications' ? ' aria-current="page"' : '' ?>>
                 <span class="icon-wrap">
                     <i class="bi bi-bell" aria-hidden="true"></i>
                     <?php if ($pendingBadge > 0): ?>
@@ -36,9 +36,21 @@ $pendingBadge = $storeId > 0 ? count((new LeaveRequest(db()))->pending_for_store
             </a>
         </li>
         <li>
+            <a href="<?= url('/statistics') ?>"<?= $activePage === 'statistics' ? ' aria-current="page"' : '' ?>>
+                <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                <span>Statistics</span>
+            </a>
+        </li>
+        <li>
             <a href="<?= url('/chat') ?>"<?= $activePage === 'chat' ? ' aria-current="page"' : '' ?>>
                 <i class="bi bi-chat-dots" aria-hidden="true"></i>
                 <span>Group chat</span>
+            </a>
+        </li>
+        <li>
+            <a href="<?= url('/messages') ?>"<?= $activePage === 'messages' ? ' aria-current="page"' : '' ?>>
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                <span>Messages</span>
             </a>
         </li>
         <li>

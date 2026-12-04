@@ -39,9 +39,11 @@ class AuthController
         if (! is_manager()) {
             $storeId    = (int) ($_SESSION['store_id'] ?? 0);
             $openShifts = $storeId > 0 ? (new ShiftPost(db()))->open_for_store($storeId) : [];
+            $me         = (new User(db()))->find((int) user_id());
 
             view('staff/dashboard', [
                 'employeeName'   => (string) ($_SESSION['name'] ?? 'Employee'),
+                'profileImage'   => (string) ($me['profile_image'] ?? ''),
                 'openShiftCount' => count($openShifts),
                 'shell'          => 'employee',
             ], 'FreshChoice Employee');

@@ -1,7 +1,7 @@
 <?php
 /** Employee Dashboard (Alya's Employee/index.html wired live to PHP & freshchoice_db). */
-$flashes = $_SESSION['flashes'] ?? [];
-unset($_SESSION['flashes']);
+$flashes   = take_flashes();
+$avatarUrl = ! empty($profileImage) ? BASE_URL . '/' . ltrim($profileImage, '/') : '';
 ?>
 <div class="phone dashboard">
 
@@ -16,7 +16,7 @@ unset($_SESSION['flashes']);
                 <p>Employee</p>
             </div>
 
-            <a href="<?= url('/open-shifts') ?>" class="icon-button notification-bell" aria-label="Open Shifts">
+            <a href="<?= url('/notifications') ?>" class="icon-button notification-bell" aria-label="Notifications">
                 <i class="bi bi-bell"></i>
                 <?php if ($openShiftCount > 0): ?>
                     <span id="bellDot"></span>
@@ -25,8 +25,12 @@ unset($_SESSION['flashes']);
         </div>
 
         <div class="dashboard-profile">
-            <div class="profile-icon">
-                <i class="bi bi-people-fill"></i>
+            <div class="profile-icon" style="overflow:hidden;">
+                <?php if ($avatarUrl !== ''): ?>
+                    <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
+                <?php else: ?>
+                    <i class="bi bi-people-fill"></i>
+                <?php endif; ?>
             </div>
             <h3 class="employee-name"><?= e($employeeName) ?></h3>
         </div>
@@ -68,9 +72,21 @@ unset($_SESSION['flashes']);
                 <i class="bi bi-chevron-right"></i>
             </a>
 
+            <a href="<?= url('/messages') ?>">
+                <i class="bi bi-envelope"></i>
+                Private Messages
+                <i class="bi bi-chevron-right"></i>
+            </a>
+
             <a href="<?= url('/shift-changes') ?>">
                 <i class="bi bi-arrow-left-right"></i>
                 Shift Changes
+                <i class="bi bi-chevron-right"></i>
+            </a>
+
+            <a href="<?= url('/salary') ?>">
+                <i class="bi bi-cash-coin"></i>
+                My Salary
                 <i class="bi bi-chevron-right"></i>
             </a>
         </div>
