@@ -9,8 +9,8 @@ $avatarUrl = ! empty($profileImage) ? BASE_URL . '/' . ltrim($profileImage, '/')
     <div class="header-icons">
         <a href="<?= url('/notifications') ?>" class="header-icon notification-icon" aria-label="Notifications" style="text-decoration:none;">
             <i class="bi bi-bell"></i>
-            <?php if (($pendingCount ?? 0) > 0): ?>
-                <span class="notification-count"><?= (int) $pendingCount ?></span>
+            <?php if (($unreadNotices ?? 0) > 0): ?>
+                <span class="notification-count"><?= (int) $unreadNotices ?></span>
             <?php endif; ?>
         </a>
 

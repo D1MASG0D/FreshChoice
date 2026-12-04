@@ -2,7 +2,7 @@
 /** Shared left icon sidebar for Niya's new Manager screens. */
 $activePage    = $activePage ?? '';
 $storeId       = (int) ($_SESSION['store_id'] ?? 0);
-$pendingBadge  = $storeId > 0 ? count((new LeaveRequest(db()))->pending_for_store($storeId)) : 0;
+$unreadBadge   = user_id() !== null ? (new Notification(db()))->unread_count((int) user_id()) : 0;
 $sidebarUser   = user_id() !== null ? (new User(db()))->find((int) user_id()) : null;
 $sidebarAvatar = ! empty($sidebarUser['profile_image']) ? BASE_URL . '/' . ltrim($sidebarUser['profile_image'], '/') : '';
 ?>
@@ -22,8 +22,8 @@ $sidebarAvatar = ! empty($sidebarUser['profile_image']) ? BASE_URL . '/' . ltrim
             <a href="<?= url('/notifications') ?>"<?= $activePage === 'notifications' ? ' aria-current="page"' : '' ?>>
                 <span class="icon-wrap">
                     <i class="bi bi-bell" aria-hidden="true"></i>
-                    <?php if ($pendingBadge > 0): ?>
-                        <span class="badge"><?= (int) $pendingBadge ?></span>
+                    <?php if ($unreadBadge > 0): ?>
+                        <span class="badge"><?= (int) $unreadBadge ?></span>
                     <?php endif; ?>
                 </span>
                 <span>Notifications</span>

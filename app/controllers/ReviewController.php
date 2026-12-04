@@ -51,8 +51,20 @@ class ReviewController
             redirect('/review');
         }
 
+        $req = $this->requests->find($id);
         $this->requests->review($id, $decision, (int) user_id());
         (new AuditLog($this->db))->write(user_id(), 'day off ' . $decision, 'request', $id);
+
+        if ($req !== null) {
+            $range = day_label($req['start_date'])
+                . ($req['end_date'] !== $req['start_date'] ? ' – ' . day_label($req['end_date']) : '');
+            (new Notification($this->db))->add(
+                (int) $req['user_id'],
+                'Day-off request ' . $decision,
+                'Your day-off request (' . $range . ') was ' . $decision . '.',
+                '/requests'
+            );
+        }
 
         flash('Day-off request ' . $decision . '.');
         redirect('/review');
@@ -71,8 +83,19 @@ class ReviewController
             redirect('/review');
         }
 
+        $slot = $this->availability->find($id);
         $this->availability->review($id, $decision, (int) user_id());
         (new AuditLog($this->db))->write(user_id(), 'availability ' . $decision, 'availability', $id);
+
+        if ($slot !== null) {
+            (new Notification($this->db))->add(
+                (int) $slot['user_id'],
+                'Availability ' . $decision,
+                weekday_label((int) $slot['weekday']) . ' ' . hhmm($slot['start_time']) . '–' . hhmm($slot['end_time'])
+                    . ' was ' . $decision . '.',
+                '/availability'
+            );
+        }
 
         flash('Availability ' . $decision . '.');
         redirect('/review');

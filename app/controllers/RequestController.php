@@ -59,6 +59,18 @@ class RequestController
 
         (new AuditLog($this->db))->write(user_id(), 'day off requested', 'request', $id);
 
+        $storeId = (int) ($_SESSION['store_id'] ?? 0);
+        if ($storeId > 0) {
+            $range = day_label($checked['start_date'])
+                . ($checked['end_date'] !== $checked['start_date'] ? ' – ' . day_label($checked['end_date']) : '');
+            (new Notification($this->db))->add_for_store_managers(
+                $storeId,
+                'New day-off request',
+                ($_SESSION['name'] ?? 'An employee') . ' requested time off (' . $range . ').',
+                '/review'
+            );
+        }
+
         flash('Your day-off request was sent to your manager.');
         redirect('/requests');
     }
@@ -102,6 +114,17 @@ class RequestController
         );
 
         (new AuditLog($this->db))->write(user_id(), 'availability sent', 'availability', $id);
+
+        $storeId = (int) ($_SESSION['store_id'] ?? 0);
+        if ($storeId > 0) {
+            (new Notification($this->db))->add_for_store_managers(
+                $storeId,
+                'New availability submitted',
+                ($_SESSION['name'] ?? 'An employee') . ' sent availability: '
+                    . weekday_label($checked['weekday']) . ' ' . hhmm($checked['start_time']) . '–' . hhmm($checked['end_time']) . '.',
+                '/review'
+            );
+        }
 
         flash('Your availability was sent to your manager.');
         redirect('/availability');

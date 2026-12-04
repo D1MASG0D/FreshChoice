@@ -25,7 +25,7 @@ $avatarUrl = ! empty($profileImage) ? BASE_URL . '/' . ltrim($profileImage, '/')
 
                 <a href="<?= url('/notifications') ?>" class="icon-button notification-bell" aria-label="Notifications">
                     <i class="bi bi-bell"></i>
-                    <?php if ($openShiftCount > 0): ?>
+                    <?php if (($unreadNotices ?? 0) > 0): ?>
                         <span id="bellDot"></span>
                     <?php endif; ?>
                 </a>

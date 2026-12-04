@@ -36,15 +36,20 @@ class AuthController
             redirect('/login');
         }
 
+        $notifications = new Notification(db());
+
         if (! is_manager()) {
             $storeId    = (int) ($_SESSION['store_id'] ?? 0);
             $openShifts = $storeId > 0 ? (new ShiftPost(db()))->open_for_store($storeId) : [];
             $me         = (new User(db()))->find((int) user_id());
 
+            $notifications->remind_upcoming((int) user_id());
+
             view('staff/dashboard', [
                 'employeeName'   => (string) ($_SESSION['name'] ?? 'Employee'),
                 'profileImage'   => (string) ($me['profile_image'] ?? ''),
                 'openShiftCount' => count($openShifts),
+                'unreadNotices'  => $notifications->unread_count((int) user_id()),
                 'shell'          => 'employee',
             ], 'FreshChoice Employee');
             return;
@@ -55,10 +60,11 @@ class AuthController
         $me           = (new User(db()))->find((int) user_id());
 
         view('overview', [
-            'pendingCount' => $pendingCount,
-            'profileImage' => (string) ($me['profile_image'] ?? ''),
-            'shell'        => 'niya',
-            'niyaCss'      => 'overview2.css',
+            'pendingCount'  => $pendingCount,
+            'unreadNotices' => $notifications->unread_count((int) user_id()),
+            'profileImage'  => (string) ($me['profile_image'] ?? ''),
+            'shell'         => 'niya',
+            'niyaCss'       => 'overview2.css',
         ], 'Overview');
     }
 

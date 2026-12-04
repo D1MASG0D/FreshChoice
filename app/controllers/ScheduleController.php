@@ -297,6 +297,13 @@ class ScheduleController
             }
 
             (new AuditLog($this->db))->write(user_id(), $action, 'shift', $recordId, $reason);
+
+            (new Notification($this->db))->add(
+                (int) $input['user_id'],
+                $shiftId > 0 ? 'Shift updated' : 'New shift assigned',
+                day_label($input['work_date']) . ' · ' . hhmm($input['start_time']) . '–' . hhmm($input['end_time']) . '.',
+                '/my-schedule?week=' . monday_of($input['work_date'])
+            );
         });
 
         flash('Shift saved for ' . day_label($input['work_date']) . ', '

@@ -71,6 +71,13 @@ class MessageController
 
         $id = $this->messages->send((int) $me['id'], $toId, $body);
 
+        (new Notification($this->db))->add(
+            $toId,
+            'New message from ' . trim(($me['first_name'] ?? '') . ' ' . ($me['last_name'] ?? '')),
+            mb_substr($body, 0, 140),
+            '/messages?with=' . (int) $me['id']
+        );
+
         if ($isFetch) {
             $this->json(['id' => $id]);
         }
