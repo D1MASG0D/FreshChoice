@@ -1,102 +1,79 @@
-<?php // Day-off form and my requests ?>
+<?php
+// FR-02: day-off requests (Alya's design)
+$flashes = take_flashes();
+?>
+<div class="phone">
 
-<h1 class="h3 mb-1">Day off requests</h1>
-<p class="text-muted">Ask for days you cannot work. Your manager approves or rejects them.</p>
+    <header class="page-heading">
+        <a href="<?= url('/overview') ?>" aria-label="Back to dashboard">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1>Request a Day Off</h1>
+    </header>
 
-<div class="row g-4">
-    <div class="col-lg-5">
-        <div class="card">
-            <div class="card-body">
-                <h2 class="h6 mb-3">Ask for a day off</h2>
+    <?php foreach ($flashes as $f): ?>
+        <div class="emp-flash emp-flash-<?= e($f['type'] ?? 'success') ?>"><?= e($f['message'] ?? '') ?></div>
+    <?php endforeach; ?>
 
-                <?php if ($errors !== []): ?>
-                    <div class="alert alert-danger py-2">
-                        <ul class="mb-0 small">
-                            <?php foreach ($errors as $error): ?>
-                                <li><?= e($error) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
-                <?php endif; ?>
-
-                <form method="post" action="<?= url('/requests/save') ?>">
-                    <?= csrf_field() ?>
-
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <label class="form-label" for="start_date">First day</label>
-                            <input class="form-control" type="date" id="start_date" name="start_date"
-                                   min="<?= e(date('Y-m-d')) ?>"
-                                   max="<?= e(date('Y-m-d', strtotime('+1 year'))) ?>"
-                                   value="<?= e($values['start_date']) ?>" required>
-                        </div>
-                        <div class="col-6 mb-3">
-                            <label class="form-label" for="end_date">Last day</label>
-                            <input class="form-control" type="date" id="end_date" name="end_date"
-                                   min="<?= e(date('Y-m-d')) ?>"
-                                   max="<?= e(date('Y-m-d', strtotime('+1 year'))) ?>"
-                                   value="<?= e($values['end_date']) ?>" required>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label" for="reason">Reason</label>
-                        <textarea class="form-control" id="reason" name="reason" rows="3"
-                                  maxlength="255" required><?= e($values['reason']) ?></textarea>
-                    </div>
-
-                    <button class="btn btn-success" type="submit">Send the request</button>
-                </form>
+    <main class="page-content">
+        <?php if ($errors !== []): ?>
+            <div class="emp-flash emp-flash-danger" style="margin:0 0 14px;">
+                <?php foreach ($errors as $err): ?>
+                    <div><?= e($err) ?></div>
+                <?php endforeach; ?>
             </div>
-        </div>
-    </div>
+        <?php endif; ?>
 
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-body">
-                <h2 class="h6 mb-3">Your requests</h2>
+        <h2>New Request</h2>
+        <p>Choose your dates and send a request to your manager.</p>
 
-                <?php if ($requests === []): ?>
-                    <p class="text-muted mb-0">You have not asked for a day off yet.</p>
-                <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0">
-                            <thead>
-                            <tr>
-                                <th>Dates</th>
-                                <th>Reason</th>
-                                <th>Status</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <?php foreach ($requests as $request): ?>
-                                <tr>
-                                    <td>
-                                        <?= e(day_label($request['start_date'])) ?>
-                                        <?php if ($request['end_date'] !== $request['start_date']): ?>
-                                            – <?= e(day_label($request['end_date'])) ?>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="small"><?= e($request['reason']) ?></td>
-                                    <td>
-                                        <span class="badge <?= match ($request['status']) {
-                                            'approved' => 'bg-success-subtle text-success',
-                                            'rejected' => 'bg-danger-subtle text-danger',
-                                            default    => 'bg-warning-subtle text-warning',
-                                        } ?>">
-                                            <?= e($request['status']) ?>
-                                        </span>
-                                        <?php if (! empty($request['review_note'])): ?>
-                                            <div class="small text-muted"><?= e($request['review_note']) ?></div>
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php endif; ?>
+        <form method="post" action="<?= url('/requests/save') ?>" style="margin:14px 0 24px;">
+            <?= csrf_field() ?>
+
+            <div class="emp-form-field">
+                <label for="start_date">Start Date</label>
+                <input type="date" id="start_date" name="start_date" value="<?= e($values['start_date']) ?>" required>
             </div>
-        </div>
-    </div>
+
+            <div class="emp-form-field">
+                <label for="end_date">End Date</label>
+                <input type="date" id="end_date" name="end_date" value="<?= e($values['end_date']) ?>" required>
+            </div>
+
+            <div class="emp-form-field">
+                <label for="reason">Reason</label>
+                <textarea id="reason" name="reason" rows="3" maxlength="255" placeholder="Briefly explain your request..." required><?= e($values['reason']) ?></textarea>
+            </div>
+
+            <button class="green-button" type="submit">Submit Request</button>
+        </form>
+
+        <h2 class="history-title">My Requests</h2>
+
+        <?php if ($requests === []): ?>
+            <div class="notification">
+                <i class="bi bi-inbox"></i>
+                <div>
+                    <h3>No requests yet</h3>
+                    <p>Your submitted day-off requests will appear here.</p>
+                </div>
+            </div>
+        <?php else: ?>
+            <?php foreach ($requests as $req): ?>
+                <?php $st = $req['status'] ?? 'pending'; ?>
+                <div class="notification completed">
+                    <i class="bi bi-calendar-event"></i>
+                    <div>
+                        <h3><?= e(day_label($req['start_date'])) ?><?= $req['end_date'] !== $req['start_date'] ? ' – ' . e(day_label($req['end_date'])) : '' ?></h3>
+                        <p><?= e($req['reason']) ?></p>
+                        <p><span class="emp-badge emp-badge-<?= e($st) ?>"><?= e($st) ?></span></p>
+                        <?php if (! empty($req['review_note'])): ?>
+                            <p><strong>Manager:</strong> <?= e($req['review_note']) ?></p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </main>
+
 </div>

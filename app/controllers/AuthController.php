@@ -1,5 +1,5 @@
 <?php
-// Login, logout and the overview page. The login rules are in AuthService.
+// Log in, log out, and the overview page
 class AuthController
 {
     private AuthService $auth;
@@ -9,52 +9,64 @@ class AuthController
         $this->auth = new AuthService($db);
     }
 
-    // Landing page
+    // The landing page: the overview tile grid.
     public function home(): void
     {
         $this->overview();
     }
 
-    // Tiles are links, managers and employees get different ones
+    // Overview page: managers get the tiles, employees the dashboard
     public function overview(): void
     {
         if (user_id() === null) {
             redirect('/login');
         }
 
-        $tiles = is_manager()
-            ? [
-                ['label' => 'CALENDAR', 'path' => '/calendar'],
-                ['label' => 'ASSIGN A SHIFT', 'path' => '/shift/new'],
-                ['label' => 'SHIFT POSTS', 'path' => '/posts'],
-                ['label' => 'REVIEW REQUESTS', 'path' => '/review'],
-                ['label' => 'SHIFT CHANGES', 'path' => '/changes'],
-                ['label' => 'ACCOUNTS', 'path' => '/accounts'],
-                ['label' => 'CHAT', 'path' => '/chat'],
-            ]
-            : [
-                ['label' => 'MY SCHEDULE', 'path' => '/my-schedule'],
-                ['label' => 'OPEN SHIFTS', 'path' => '/open-shifts'],
-                ['label' => 'DAY OFF REQUESTS', 'path' => '/requests'],
-                ['label' => 'MY AVAILABILITY', 'path' => '/availability'],
-                ['label' => 'SHIFT CHANGES', 'path' => '/shift-changes'],
-                ['label' => 'CHAT', 'path' => '/chat'],
-            ];
+        $notifications = new Notification(db());
+        $unreadMessages = (new PrivateMessage(db()))->unread_total((int) user_id());
 
-        view('overview', ['tiles' => $tiles, 'shell' => 'overview'], 'Overview');
+        if (! is_manager()) {
+            $storeId    = (int) ($_SESSION['store_id'] ?? 0);
+            $openShifts = $storeId > 0 ? (new ShiftPost(db()))->open_for_store($storeId) : [];
+
+            $notifications->remind_upcoming((int) user_id());
+
+            view('staff/dashboard', [
+                'employeeName'   => (string) ($_SESSION['name'] ?? 'Employee'),
+                'openShiftCount' => count($openShifts),
+                'unreadNotices'  => $notifications->unread_count((int) user_id()),
+                'unreadMessages' => $unreadMessages,
+                'shell'          => 'employee',
+            ], 'FreshChoice Employee');
+            return;
+        }
+
+        $storeId      = (int) ($_SESSION['store_id'] ?? 0);
+        $pendingCount = $storeId > 0 ? count((new LeaveRequest(db()))->pending_for_store($storeId)) : 0;
+
+        view('overview', [
+            'pendingCount'   => $pendingCount,
+            'unreadNotices'  => $notifications->unread_count((int) user_id()),
+            'unreadMessages' => $unreadMessages,
+            'shell'        => 'niya',
+            'niyaCss'      => 'overview2.css',
+        ], 'Overview');
     }
 
-    // Show the login form
+    // Show the sign-in form.
     public function showLogin(): void
     {
         if (user_id() !== null) {
             redirect('/');
         }
 
-        view('auth/login', ['shell' => 'auth'], 'Sign in');
+        view('auth/login', [
+            'shell'   => 'niya',
+            'niyaCss' => 'login2.css',
+        ], 'Sign in');
     }
 
-    // Check e-mail and password, then go to the overview
+    // Check the e-mail and password through AuthService, then go home.
     public function login(): void
     {
         check_csrf();
@@ -75,7 +87,7 @@ class AuthController
         redirect('/');
     }
 
-    // Log out
+    // End the session.
     public function logout(): void
     {
         check_csrf();

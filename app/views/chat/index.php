@@ -1,55 +1,72 @@
-<h1 class="h3 mb-3">Chat</h1>
+<?php
+// FR-07: group chat, manager side (Niya's design)
+$activePage = 'chat';
+?>
+<header class="page-header">
+    <a href="<?= url('/overview') ?>" class="back-button" aria-label="Back to overview">&#8592;</a>
+    <h1>GROUP CHAT</h1>
+</header>
 
-<?php if ($groups === []): ?>
-    <p class="text-muted">You are not in a chat group yet.</p>
-<?php else: ?>
-    <?php $lastId = $messages === [] ? 0 : (int) $messages[count($messages) - 1]['id']; ?>
+<div class="layout">
+    <?php require BASE_PATH . '/app/views/partials/niya_sidebar.php'; ?>
 
-    <div class="row g-3">
-        <div class="col-md-3">
-            <div class="list-group">
-                <?php foreach ($groups as $item): ?>
-                    <a class="list-group-item list-group-item-action <?= (int) $item['id'] === (int) $group['id'] ? 'active' : '' ?>"
-                       href="<?= url('/chat?group=' . (int) $item['id']) ?>"><?= e($item['name']) ?></a>
-                <?php endforeach; ?>
-            </div>
-        </div>
+    <main class="content" style="flex-direction:column; align-items:stretch; padding:22px 26px;">
+        <?php if ($groups === []): ?>
+            <p style="color:#5a6b60;">You are not in a chat group yet.</p>
+        <?php else: ?>
+            <?php $lastId = $messages === [] ? 0 : (int) $messages[count($messages) - 1]['id']; ?>
 
-        <div class="col-md-9">
-            <div class="card">
-                <div class="card-header fw-semibold"><?= e($group['name']) ?></div>
-
-                <div class="card-body chat-box" id="chat-box"
-                     data-group="<?= (int) $group['id'] ?>"
-                     data-poll-url="<?= url('/chat/messages') ?>"
-                     data-last="<?= $lastId ?>">
-                    <?php if ($messages === []): ?>
-                        <p class="text-muted small mb-0" id="chat-empty">No messages yet. Say hi!</p>
-                    <?php endif; ?>
-
-                    <?php foreach ($messages as $message): ?>
-                        <div class="chat-msg <?= (int) $message['user_id'] === user_id() ? 'mine' : '' ?>">
-                            <div class="chat-meta">
-                                <?= e($message['first_name'] . ' ' . $message['last_name']) ?><?= $message['role'] === 'manager' ? ' · manager' : '' ?>
-                                <?= e(substr($message['created_at'], 11, 5)) ?>
-                            </div>
-                            <div class="chat-body"><?= e($message['body']) ?></div>
-                        </div>
+            <div class="nchat-wrap">
+                <aside class="nchat-groups">
+                    <div class="nchat-groups-title">Channels</div>
+                    <?php foreach ($groups as $item): ?>
+                        <a class="nchat-group-link <?= (int) $item['id'] === (int) $group['id'] ? 'active' : '' ?>"
+                           href="<?= url('/chat?group=' . (int) $item['id']) ?>">
+                            <i class="bi bi-people-fill"></i>
+                            <span><?= e($item['name']) ?></span>
+                        </a>
                     <?php endforeach; ?>
-                </div>
+                    <a class="nchat-group-link" href="<?= url('/messages') ?>">
+                        <i class="bi bi-envelope"></i>
+                        <span>Private messages</span>
+                    </a>
+                </aside>
 
-                <div class="card-footer">
-                    <form id="chat-form" class="d-flex gap-2" method="post" action="<?= url('/chat/send') ?>">
+                <section class="nchat-panel">
+                    <div class="nchat-panel-head"><?= e($group['name']) ?></div>
+
+                    <div class="nchat-box" id="chat-box"
+                         data-group="<?= (int) $group['id'] ?>"
+                         data-poll-url="<?= url('/chat/messages') ?>"
+                         data-last="<?= $lastId ?>">
+                        <?php if ($messages === []): ?>
+                            <p id="chat-empty" style="color:#6c7d72; font-size:14px; text-align:center; margin:auto 0;">No messages yet. Say hi!</p>
+                        <?php endif; ?>
+
+                        <?php foreach ($messages as $message): ?>
+                            <div class="chat-msg <?= (int) $message['user_id'] === user_id() ? 'mine' : '' ?>">
+                                <div class="chat-meta">
+                                    <?= e($message['first_name'] . ' ' . $message['last_name']) ?><?= $message['role'] === 'manager' ? ' · manager' : '' ?>
+                                    · <?= e(substr($message['created_at'], 11, 5)) ?>
+                                </div>
+                                <div class="chat-body"><?= e($message['body']) ?></div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <form id="chat-form" class="nchat-form" method="post" action="<?= url('/chat/send') ?>">
                         <?= csrf_field() ?>
                         <input type="hidden" name="group_id" value="<?= (int) $group['id'] ?>">
-                        <input class="form-control" name="body" maxlength="1000" autocomplete="off"
-                               placeholder="Type a message" required>
-                        <button class="btn btn-success" type="submit">Send</button>
+                        <input class="nchat-input" name="body" maxlength="1000" autocomplete="off"
+                               placeholder="Type a message..." required>
+                        <button class="nchat-send" type="submit">Send</button>
                     </form>
-                </div>
+                </section>
             </div>
-        </div>
-    </div>
 
-    <script src="<?= BASE_URL ?>/js/chat.js"></script>
-<?php endif; ?>
+            <script src="<?= BASE_URL ?>/js/chat.js"></script>
+        <?php endif; ?>
+    </main>
+</div>
+
+<link rel="stylesheet" href="<?= BASE_URL ?>/css/chat.css">

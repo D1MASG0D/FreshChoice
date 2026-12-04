@@ -1,5 +1,5 @@
 <?php
-// Manager: approve or reject day-off requests and availability for their own store.
+// Manager: approve or reject day-off requests and availability for their own store
 class ReviewController
 {
     private LeaveRequest $requests;
@@ -9,19 +9,21 @@ class ReviewController
     private User $users;
     private Shift $shifts;
     private ShiftPost $posts;
+    private Notification $notifications;
 
     public function __construct(private PDO $db)
     {
-        $this->requests     = new LeaveRequest($db);
-        $this->availability = new Availability($db);
-        $this->workflow     = new WorkflowSecurityService($db);
-        $this->stores       = new Store($db);
-        $this->users        = new User($db);
-        $this->shifts       = new Shift($db);
-        $this->posts        = new ShiftPost($db);
+        $this->requests      = new LeaveRequest($db);
+        $this->availability  = new Availability($db);
+        $this->workflow      = new WorkflowSecurityService($db);
+        $this->stores        = new Store($db);
+        $this->users         = new User($db);
+        $this->shifts        = new Shift($db);
+        $this->posts         = new ShiftPost($db);
+        $this->notifications = new Notification($db);
     }
 
-    // Pending requests and availability
+    // The two pending lists for this manager's store.
     public function index(): void
     {
         $storeId  = $this->storeId();
@@ -40,17 +42,18 @@ class ReviewController
             'requests' => $requests,
             'slots'    => $storeId > 0 ? $this->availability->pending_for_store($storeId) : [],
             'store'    => $storeId > 0 ? $this->stores->find($storeId) : null,
-        ], 'Review requests');
+            'shell'    => 'niya',
+            'niyaCss'  => 'requests.css',
+        ], 'Employee day off requests');
     }
 
-    // Approve or reject a day-off request
+    // Approve or reject one day-off request. A rejection needs a reason.
     public function request(): void
     {
         check_csrf();
 
         $id       = (int) ($_POST['request_id'] ?? 0);
         $decision = $this->decision();
-
         $note     = trim((string) ($_POST['note'] ?? ''));
 
         if (! $this->workflow->canManagerReviewRequest($id)) {
@@ -85,9 +88,22 @@ class ReviewController
             }
 
             (new AuditLog($this->db))->write(user_id(), 'day off ' . $decision, 'request', $id, $note);
+
+            $days = day_label($request['start_date'])
+                . ($request['end_date'] !== $request['start_date'] ? ' – ' . day_label($request['end_date']) : '');
+
+            $this->notifications->add(
+                (int) $request['user_id'],
+                'Day off ' . $decision,
+                'Your request for ' . $days . ' was ' . $decision . ($note !== '' ? ': ' . $note : '.'),
+                '/requests'
+            );
+
             $this->db->commit();
         } catch (Throwable $e) {
-            $this->db->rollBack();
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             throw $e;
         }
 
@@ -97,6 +113,45 @@ class ReviewController
         }
 
         flash($message);
+        redirect('/review');
+    }
+
+    // Approve or reject one availability slot.
+    public function availability(): void
+    {
+        check_csrf();
+
+        $id       = (int) ($_POST['availability_id'] ?? 0);
+        $decision = $this->decision();
+
+        if (! $this->workflow->canManagerReviewAvailability($id)) {
+            flash('That availability is not yours to review.', 'danger');
+            redirect('/review');
+        }
+
+        $slot = $this->availability->find($id);
+
+        $this->db->beginTransaction();
+
+        if ($this->availability->review($id, $decision, (int) user_id()) === 0) {
+            $this->db->rollBack();
+            flash('That availability was already reviewed.', 'warning');
+            redirect('/review');
+        }
+
+        (new AuditLog($this->db))->write(user_id(), 'availability ' . $decision, 'availability', $id);
+
+        $this->notifications->add(
+            (int) $slot['user_id'],
+            'Availability ' . $decision,
+            weekday_label((int) $slot['weekday']) . ' ' . hhmm($slot['start_time']) . '–' . hhmm($slot['end_time'])
+                . ' was ' . $decision . '.',
+            '/availability'
+        );
+
+        $this->db->commit();
+
+        flash('Availability ' . $decision . '.');
         redirect('/review');
     }
 
@@ -125,35 +180,7 @@ class ReviewController
         return count($shifts);
     }
 
-    // Approve or reject an availability block
-    public function availability(): void
-    {
-        check_csrf();
-
-        $id       = (int) ($_POST['availability_id'] ?? 0);
-        $decision = $this->decision();
-
-        if (! $this->workflow->canManagerReviewAvailability($id)) {
-            flash('That availability is not yours to review.', 'danger');
-            redirect('/review');
-        }
-
-        $this->db->beginTransaction();
-
-        if ($this->availability->review($id, $decision, (int) user_id()) === 0) {
-            $this->db->rollBack();
-            flash('That availability was already reviewed.', 'warning');
-            redirect('/review');
-        }
-
-        (new AuditLog($this->db))->write(user_id(), 'availability ' . $decision, 'availability', $id);
-        $this->db->commit();
-
-        flash('Availability ' . $decision . '.');
-        redirect('/review');
-    }
-
-    // Anything that isn't "approved" counts as rejected
+    // Only "approved" or "rejected" may be written; anything else is a rejection.
     private function decision(): string
     {
         return ($_POST['decision'] ?? '') === 'approved' ? 'approved' : 'rejected';

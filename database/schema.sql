@@ -1,11 +1,14 @@
--- FreshChoice Database Schema (MariaDB / MySQL)
+-- FreshChoice Unified Database Schema (MariaDB / MySQL)
+-- Core 7 tables by Arda + team should-have extensions (singular table names, *_id PKs).
+
 CREATE DATABASE IF NOT EXISTS freshchoice_db
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
 
 USE freshchoice_db;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS notification;
 DROP TABLE IF EXISTS shift_change;
 DROP TABLE IF EXISTS message;
 DROP TABLE IF EXISTS chat_group;
@@ -25,8 +28,6 @@ CREATE TABLE store (
     store_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
     address VARCHAR(100) NOT NULL,
-    -- How many people the store wants scheduled on one day. The calendar
-    -- marks a day that falls below it.
     min_staff TINYINT UNSIGNED NOT NULL DEFAULT 2
 );
 
@@ -34,13 +35,13 @@ CREATE TABLE store (
 CREATE TABLE user (
     user_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     store_id INT UNSIGNED NOT NULL,
-    role ENUM('employee', 'manager') NOT NULL DEFAULT 'employee',
+    role ENUM('manager', 'employee') NOT NULL,
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     phone_number VARCHAR(20) NULL DEFAULT NULL,
-    -- Contracted hours per week, used for the coverage view.
     contract_hours TINYINT UNSIGNED NOT NULL DEFAULT 16,
+    hourly_rate DECIMAL(5,2) NOT NULL DEFAULT 14.00,
     password_hash VARCHAR(255) NOT NULL,
     FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE RESTRICT
 );
@@ -53,14 +54,14 @@ CREATE TABLE shift (
     shift_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    UNIQUE KEY uq_user_shift_start (user_id, shift_date, start_time),
     CHECK (end_time > start_time),
-    INDEX idx_shift_date (shift_date),
-    FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE CASCADE,
+    INDEX idx_shift_store_date (store_id, shift_date),
+    INDEX idx_shift_user_date (user_id, shift_date),
+    FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE RESTRICT,
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
 
--- 4. REQUEST
+-- 4. REQUEST (Day-off requests)
 CREATE TABLE request (
     request_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -70,7 +71,6 @@ CREATE TABLE request (
     status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
     reviewed_by INT UNSIGNED NULL,
     reviewed_at DATETIME NULL DEFAULT NULL,
-    -- why the manager rejected it
     review_note VARCHAR(255) NULL DEFAULT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK (end_date >= start_date),
@@ -79,7 +79,7 @@ CREATE TABLE request (
     FOREIGN KEY (reviewed_by) REFERENCES user(user_id) ON DELETE SET NULL
 );
 
--- 5. AVAILABILITY
+-- 5. AVAILABILITY (Weekly employee availability, 1 = Monday ... 7 = Sunday)
 CREATE TABLE availability (
     availability_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -95,36 +95,35 @@ CREATE TABLE availability (
     FOREIGN KEY (reviewed_by) REFERENCES user(user_id) ON DELETE SET NULL
 );
 
--- 6. ATTENDANCE
+-- 6. ATTENDANCE (Present / Late / Sick tracking for Statistics FR-08)
 CREATE TABLE attendance (
     attendance_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
     attendance_date DATE NOT NULL,
-    type ENUM('present', 'late', 'sick') NOT NULL DEFAULT 'present',
-    minutes_late SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    type ENUM('present', 'late', 'sick') NOT NULL,
+    minutes_late SMALLINT UNSIGNED NULL DEFAULT NULL,
     recorded_by INT UNSIGNED NULL,
     recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_user_attendance_day_type (user_id, attendance_date, type),
+    UNIQUE KEY uq_attendance_user_date (user_id, attendance_date),
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
     FOREIGN KEY (recorded_by) REFERENCES user(user_id) ON DELETE SET NULL
 );
 
--- 7. SHIFT_POST
+-- 7. SHIFT_POST (Open shifts and cover requests)
 CREATE TABLE shift_post (
     post_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    shift_id INT UNSIGNED NULL UNIQUE,
+    shift_id INT UNSIGNED NULL,
     store_id INT UNSIGNED NOT NULL,
     shift_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    -- How many people the store still needs for this slot.
     needed TINYINT UNSIGNED NOT NULL DEFAULT 1,
     posted_by INT UNSIGNED NOT NULL,
     claimed_by INT UNSIGNED NULL,
     status ENUM('open', 'claimed', 'cancelled') NOT NULL DEFAULT 'open',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK (end_time > start_time),
-    INDEX idx_post_status_date (status, shift_date),
+    INDEX idx_shift_post_status (status, shift_date),
     FOREIGN KEY (shift_id) REFERENCES shift(shift_id) ON DELETE SET NULL,
     FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE CASCADE,
     FOREIGN KEY (posted_by) REFERENCES user(user_id) ON DELETE CASCADE,
@@ -132,8 +131,6 @@ CREATE TABLE shift_post (
 );
 
 -- 8. AUDIT_LOG
--- One row for every change made in the app, written in the same transaction
--- as the change itself. table_name is the physical table that was touched.
 CREATE TABLE audit_log (
     log_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -146,8 +143,7 @@ CREATE TABLE audit_log (
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
 
--- 9. PASSWORD_RESET
--- only a sha256 of the token is stored, the real token is in the mailed link
+-- 9. PASSWORD_RESET (Stores SHA-256 hash of reset token only)
 CREATE TABLE password_reset (
     reset_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -158,8 +154,7 @@ CREATE TABLE password_reset (
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
 
--- 10. CHAT_GROUP
--- store_id NULL = the managers group
+-- 10. CHAT_GROUP (store_id NULL = Managers group)
 CREATE TABLE chat_group (
     group_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(60) NOT NULL,
@@ -167,21 +162,28 @@ CREATE TABLE chat_group (
     FOREIGN KEY (store_id) REFERENCES store(store_id) ON DELETE CASCADE
 );
 
--- 11. MESSAGE
+-- 11. MESSAGE (Supports both store group chat and 1-to-1 private messaging)
 CREATE TABLE message (
     message_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    group_id INT UNSIGNED NOT NULL,
+    group_id INT UNSIGNED NULL,
     user_id INT UNSIGNED NOT NULL,
+    receiver_id INT UNSIGNED NULL,
     body VARCHAR(1000) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at DATETIME NULL DEFAULT NULL,
+    CHECK (
+        (group_id IS NOT NULL AND receiver_id IS NULL)
+        OR (group_id IS NULL AND receiver_id IS NOT NULL)
+    ),
     INDEX idx_message_group (group_id, message_id),
+    INDEX idx_message_private (user_id, receiver_id, message_id),
+    INDEX idx_message_inbox (receiver_id, read_at),
     FOREIGN KEY (group_id) REFERENCES chat_group(group_id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (receiver_id) REFERENCES user(user_id) ON DELETE CASCADE
 );
 
--- 12. SHIFT_CHANGE
--- manager proposes a new date/time, the shift only changes when the employee accepts.
--- old_* keeps what the shift was, so the history still makes sense after it moved.
+-- 12. SHIFT_CHANGE (Manager proposes new date/time; applied when employee accepts)
 CREATE TABLE shift_change (
     change_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     shift_id INT UNSIGNED NOT NULL,
@@ -202,4 +204,17 @@ CREATE TABLE shift_change (
     FOREIGN KEY (shift_id) REFERENCES shift(shift_id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
     FOREIGN KEY (requested_by) REFERENCES user(user_id) ON DELETE CASCADE
+);
+
+-- 13. NOTIFICATION (Persistent alerts with "Mark all as read" support)
+CREATE TABLE notification (
+    notification_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    message VARCHAR(255) NOT NULL,
+    link VARCHAR(255) NULL DEFAULT NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_notification_user_read (user_id, is_read),
+    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE
 );

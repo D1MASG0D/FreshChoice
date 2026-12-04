@@ -87,6 +87,7 @@ FreshChoice/
 3. Import **`database/schema.sql`** first to create the `freshchoice_db` database and all 7 tables (`store`, `user`, `shift`, `request`, `availability`, `attendance`, `shift_post`).
 4. Select `freshchoice_db` in the left sidebar and import **`database/seed.sql`** to populate the 3 Eindhoven stores, 20 test accounts, and sample schedules.
 5. Verify that `db.php` points to `dbname=freshchoice_db` (default XAMPP credentials: user `root`, empty password `""`).
+6. Already have an older `freshchoice_db`? Import `database/migrations/003_notifications.sql` and then `004_could_haves.sql` instead of starting over.
 
 ### Test Credentials
 All 20 seeded accounts share the password: **`Password123!`**
@@ -100,19 +101,3 @@ All 20 seeded accounts share the password: **`Password123!`**
 | Employee | Sophie Jansen | FreshChoice Noord | `sophie@freshchoice.nl` |
 | Employee | Noah Visser | FreshChoice Zuid | `noah@freshchoice.nl` |
 
-## Should haves (backend, sebi)
-
-| Feature | Where |
-| --- | --- |
-| Day-off requests (FR-02): no double requests for the same days | `RequestController`, `LeaveRequest` |
-| Availability (FR-09): no overlapping blocks on the same day | `RequestController`, `Availability` |
-| Approvals (FR-16): reject needs a reason, can't be reviewed twice, approving a day off turns that person's shifts into open shifts | `ReviewController` |
-| Password reset (FR-20): link by mail, works once, 60 minutes | `PasswordResetController`, `PasswordReset`, `/forgot` |
-| Group chat (FR-07): one group per store + a managers group, new messages every 5 s | `ChatController`, `Chat`, `public/js/chat.js`, `/chat` |
-| Shift change requests: manager proposes, employee accepts or declines, shift only moves on accept (conflict check runs again) | `ShiftChangeController`, `ShiftChange`, `/changes`, `/shift-changes` |
-
-**Database:** new import of `schema.sql` + `seed.sql` has everything. If you already have the database, run `database/migrations/002_should_haves.sql` once instead (safe to run twice).
-
-**Reset mails locally:** XAMPP has no mail server, so the mail (with the link) is written to `storage/mail.log`. On a real server set `MAIL_ENABLED` and `APP_HOST` in `config/config.php`.
-
-The manager page for sending shift change requests (`/changes`) is a basic version so the employee side can be tested; Person 3 can restyle or replace it.

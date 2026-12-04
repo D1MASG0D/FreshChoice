@@ -1,8 +1,8 @@
 <?php
-// Weekly availability (table: availability), one row per weekday block
+// Weekly availability (table: availability)
 class Availability extends Model
 {
-    // One employee's blocks, Monday first
+    // One employee's own slots, Monday first.
     public function for_user(int $userId): array
     {
         return $this->rows(
@@ -14,7 +14,7 @@ class Availability extends Model
         );
     }
 
-    // Pending blocks in one store
+    // The pending slots of everybody in one store, Monday first.
     public function pending_for_store(int $storeId): array
     {
         return $this->rows(
@@ -28,7 +28,7 @@ class Availability extends Model
         );
     }
 
-    // One block plus the store of the employee
+    // One slot with the store of the person it belongs to.
     public function find(int $id): ?array
     {
         return $this->row(
@@ -41,6 +41,7 @@ class Availability extends Model
         );
     }
 
+    // Insert a slot and return its new id.
     public function create(int $userId, int $weekday, string $startTime, string $endTime): int
     {
         $this->execute(
@@ -51,20 +52,19 @@ class Availability extends Model
         return (int) $this->db->lastInsertId();
     }
 
-    // Does this block overlap one the employee already sent for that day?
+    // true when the hours clash with a pending or approved slot on the same day
     public function overlaps(int $userId, int $weekday, string $startTime, string $endTime): bool
     {
         return $this->scalar(
             "SELECT 1 FROM availability
-             WHERE user_id = :user AND weekday = :weekday
-               AND status IN ('pending', 'approved')
+             WHERE user_id = :user AND weekday = :weekday AND status IN ('pending', 'approved')
                AND start_time < :end_time AND end_time > :start_time
              LIMIT 1",
             ['user' => $userId, 'weekday' => $weekday, 'start_time' => $startTime, 'end_time' => $endTime]
         ) !== false;
     }
 
-    // Approve or reject, only while it is still pending. Returns 0 if it was already reviewed.
+    // Approve or reject a slot. Returns 0 when it was already reviewed.
     public function review(int $id, string $status, int $reviewerId): int
     {
         return $this->execute(

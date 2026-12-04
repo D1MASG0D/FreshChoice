@@ -2,7 +2,7 @@
 // Day-off requests (table: request)
 class LeaveRequest extends Model
 {
-    // One employee's requests, newest first
+    // One employee's own requests, newest first.
     public function for_user(int $userId): array
     {
         return $this->rows(
@@ -14,7 +14,7 @@ class LeaveRequest extends Model
         );
     }
 
-    // Pending requests in one store
+    // The pending requests of everybody in one store, oldest first.
     public function pending_for_store(int $storeId): array
     {
         return $this->rows(
@@ -28,7 +28,7 @@ class LeaveRequest extends Model
         );
     }
 
-    // One request plus the store of the employee
+    // One request with the store of the person who made it.
     public function find(int $id): ?array
     {
         return $this->row(
@@ -41,6 +41,7 @@ class LeaveRequest extends Model
         );
     }
 
+    // Insert a request and return its new id.
     public function create(int $userId, string $startDate, string $endDate, string $reason): int
     {
         $this->execute(
@@ -51,20 +52,19 @@ class LeaveRequest extends Model
         return (int) $this->db->lastInsertId();
     }
 
-    // Pending or approved request that touches one of these days?
+    // true when a pending or approved request already covers one of these days
     public function overlaps(int $userId, string $startDate, string $endDate): bool
     {
         return $this->scalar(
             "SELECT 1 FROM request
-             WHERE user_id = :user
-               AND status IN ('pending', 'approved')
+             WHERE user_id = :user AND status IN ('pending', 'approved')
                AND start_date <= :end_date AND end_date >= :start_date
              LIMIT 1",
             ['user' => $userId, 'start_date' => $startDate, 'end_date' => $endDate]
         ) !== false;
     }
 
-    // Approve or reject, only while it is still pending. Returns 0 if someone else was faster.
+    // Approve or reject a request. Returns 0 when it was already reviewed.
     public function review(int $id, string $status, int $reviewerId, ?string $note = null): int
     {
         return $this->execute(

@@ -1,7 +1,7 @@
 <?php
-// Every request comes in here, gets a role check and goes to a controller.
+// Single entry point: every request goes through the route table below
 
-// PHP's built-in server: serve real files (css, js) directly
+// Built-in server: serve real files (css, js, images) directly
 if (PHP_SAPI === 'cli-server') {
     $requested = __DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     if (is_file($requested)) {
@@ -12,11 +12,11 @@ if (PHP_SAPI === 'cli-server') {
 require __DIR__ . '/../config/config.php';
 require __DIR__ . '/../config/db.php';
 
-// Session cookie: no JavaScript access, not sent by other sites
+// Session cookie: no JavaScript access, not sent from other sites
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
-// Security classes and services
+// Fatima's security helpers, sendHeaders() adds the security headers
 require BASE_PATH . '/app/Security/Security.php';
 require BASE_PATH . '/app/Security/AccessControl.php';
 foreach (glob(BASE_PATH . '/app/Services/*.php') as $file) {
@@ -33,13 +33,13 @@ foreach (glob(BASE_PATH . '/app/controllers/*.php') as $file) {
     require $file;
 }
 
-// Older sessions may not have store_id yet
+// Older sessions don't have store_id yet
 if (user_id() !== null && ! isset($_SESSION['store_id'])) {
     $signedIn = (new User(db()))->find(user_id());
     $_SESSION['store_id'] = (int) ($signedIn['store_id'] ?? 0);
 }
 
-// Which page was asked for
+// Work out which page was asked for.
 $method = $_SERVER['REQUEST_METHOD'];
 $path   = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -54,7 +54,7 @@ if ($path === '') {
 
 $key = $method . ' ' . $path;
 
-// "METHOD /path" => [controller, method, who: public / any / manager / employee]
+// The routes: address => [controller, method, who can open it]
 $routes = [
     'GET /'              => ['AuthController', 'home', 'public'],
     'GET /overview'      => ['AuthController', 'overview', 'any'],
@@ -62,17 +62,23 @@ $routes = [
     'POST /login'        => ['AuthController', 'login', 'public'],
     'POST /logout'       => ['AuthController', 'logout', 'any'],
 
-    'GET /calendar'      => ['ScheduleController', 'calendar', 'manager'],
-    'GET /shift/new'     => ['ScheduleController', 'create', 'manager'],
-    'POST /shift/save'   => ['ScheduleController', 'store', 'manager'],
-    'GET /shift/edit'    => ['ScheduleController', 'edit', 'manager'],
-    'POST /shift/delete' => ['ScheduleController', 'destroy', 'manager'],
+    'GET /calendar'            => ['ScheduleController', 'calendar', 'manager'],
+    'POST /calendar/auto-fill' => ['ScheduleController', 'autoFill', 'manager'],
+    'GET /shift/new'          => ['ScheduleController', 'create', 'manager'],
+    'POST /shift/suggest'     => ['ScheduleController', 'suggest', 'manager'],
+    'GET /shift/suggest-json' => ['ScheduleController', 'suggestJson', 'manager'],
+    'POST /shift/save'        => ['ScheduleController', 'store', 'manager'],
+    'GET /shift/edit'         => ['ScheduleController', 'edit', 'manager'],
+    'POST /shift/cover'       => ['ShiftPostController', 'postCover', 'manager'],
+    'POST /shift/delete'      => ['ScheduleController', 'destroy', 'manager'],
 
     'GET /posts'         => ['ShiftPostController', 'create', 'manager'],
     'POST /posts/save'   => ['ShiftPostController', 'store', 'manager'],
 
-    'GET /my-schedule'   => ['ScheduleController', 'mySchedule', 'employee'],
-    'GET /open-shifts'   => ['ShiftPostController', 'index', 'employee'],
+    'GET /my-schedule'       => ['ScheduleController', 'mySchedule', 'employee'],
+    'GET /open-shifts'       => ['ShiftPostController', 'index', 'employee'],
+    'POST /open-shifts/claim'=> ['ShiftPostController', 'claim', 'employee'],
+    'GET /profile'           => ['AccountController', 'profile', 'employee'],
 
     // An employee asks; a manager answers.
     'GET /requests'             => ['RequestController', 'dayOff', 'employee'],
@@ -87,26 +93,34 @@ $routes = [
     'GET /accounts'         => ['AccountController', 'index', 'manager'],
     'POST /accounts/save'   => ['AccountController', 'store', 'manager'],
     'POST /accounts/reset'  => ['AccountController', 'resetPassword', 'manager'],
+    'GET /manager-account'  => ['AccountController', 'managerAccount', 'manager'],
     'GET /password'         => ['AccountController', 'password', 'any'],
     'POST /password/save'   => ['AccountController', 'changePassword', 'any'],
 
-    // Forgot password (FR-20)
-    'GET /forgot'           => ['PasswordResetController', 'forgot', 'public'],
-    'POST /forgot'          => ['PasswordResetController', 'send', 'public'],
-    'GET /reset'            => ['PasswordResetController', 'show', 'public'],
-    'POST /reset'           => ['PasswordResetController', 'save', 'public'],
-
-    // Group chat (FR-07)
-    'GET /chat'             => ['ChatController', 'index', 'any'],
-    'POST /chat/send'       => ['ChatController', 'send', 'any'],
-    'GET /chat/messages'    => ['ChatController', 'messages', 'any'],
-
-    // Shift change requests: manager sends, employee answers
+    // Sebi's should-haves: password reset, group chat, and shift change proposals.
+    'GET /forgot'                 => ['PasswordResetController', 'forgot', 'public'],
+    'POST /forgot'                => ['PasswordResetController', 'send', 'public'],
+    'GET /reset'                  => ['PasswordResetController', 'show', 'public'],
+    'POST /reset'                 => ['PasswordResetController', 'save', 'public'],
+    'GET /chat'                   => ['ChatController', 'index', 'any'],
+    'POST /chat/send'             => ['ChatController', 'send', 'any'],
+    'GET /chat/messages'          => ['ChatController', 'messages', 'any'],
     'GET /shift-changes'          => ['ShiftChangeController', 'index', 'employee'],
     'POST /shift-changes/respond' => ['ShiftChangeController', 'respond', 'employee'],
     'GET /changes'                => ['ShiftChangeController', 'manage', 'manager'],
     'POST /changes/send'          => ['ShiftChangeController', 'send', 'manager'],
     'POST /changes/cancel'        => ['ShiftChangeController', 'cancel', 'manager'],
+
+    // Sebi's could-haves: notifications, statistics, salary, and private messages.
+    'GET /notifications'           => ['NotificationController', 'index', 'any'],
+    'POST /notifications/read-all' => ['NotificationController', 'readAll', 'any'],
+    'GET /notifications/open'      => ['NotificationController', 'open', 'any'],
+    'GET /statistics'              => ['StatisticsController', 'index', 'manager'],
+    'POST /statistics/record'      => ['StatisticsController', 'record', 'manager'],
+    'GET /salary'                  => ['SalaryController', 'index', 'employee'],
+    'GET /messages'                => ['MessageController', 'index', 'any'],
+    'POST /messages/send'          => ['MessageController', 'send', 'any'],
+    'GET /messages/poll'           => ['MessageController', 'poll', 'any'],
 ];
 
 if (! isset($routes[$key])) {
@@ -117,19 +131,20 @@ if (! isset($routes[$key])) {
 
 [$controllerName, $action, $role] = $routes[$key];
 
-// Not logged in
+// Role check for every route
+// 1. Every page except the public ones needs a signed-in user.
 if ($role !== 'public' && user_id() === null) {
     redirect('/login');
 }
 
-// Manager pages
+// 2. Manager pages are closed to employees.
 if ($role === 'manager' && ! is_manager()) {
     http_response_code(403);
     view('errors/403', [], 'Not allowed');
     exit;
 }
 
-// Managers have no staff pages
+// 3. Managers are not scheduled, so they have no staff schedule.
 if ($role === 'employee' && is_manager()) {
     redirect('/calendar');
 }

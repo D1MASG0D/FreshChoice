@@ -35,7 +35,10 @@
         busy = true;
 
         try {
-            const url = box.dataset.pollUrl + '?group=' + box.dataset.group + '&after=' + lastId;
+            // group chat sends ?group=, private messages already have ?with= in the url
+            let url = box.dataset.pollUrl + (box.dataset.pollUrl.includes('?') ? '&' : '?');
+            if (box.dataset.group) url += 'group=' + box.dataset.group + '&';
+            url += 'after=' + lastId;
             const res = await fetch(url, { headers: { 'X-Requested-With': 'fetch' } });
             if (!res.ok) return;
 

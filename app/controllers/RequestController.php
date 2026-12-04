@@ -1,6 +1,5 @@
 <?php
-// Employee: day-off requests and weekly availability.
-// Input is checked by WorkflowSecurityService first.
+// Employee: day-off requests and weekly availability
 class RequestController
 {
     private LeaveRequest $requests;
@@ -14,13 +13,13 @@ class RequestController
         $this->workflow     = new WorkflowSecurityService($db);
     }
 
-    // Day-off form and my requests
+    // Day-off page: the form plus the requests already made.
     public function dayOff(): void
     {
         $this->dayOffPage([], []);
     }
 
-    // Save a day-off request
+    // Store a day-off request.
     public function saveDayOff(): void
     {
         check_csrf();
@@ -61,19 +60,29 @@ class RequestController
 
         (new AuditLog($this->db))->write(user_id(), 'day off requested', 'request', $id);
 
+        $days = day_label($checked['start_date'])
+            . ($checked['end_date'] !== $checked['start_date'] ? ' – ' . day_label($checked['end_date']) : '');
+
+        (new Notification($this->db))->add_for_store_managers(
+            (int) ($_SESSION['store_id'] ?? 0),
+            'New day-off request',
+            ($_SESSION['name'] ?? 'An employee') . ' asked for ' . $days . '.',
+            '/review'
+        );
+
         $this->db->commit();
 
         flash('Your day-off request was sent to your manager.');
         redirect('/requests');
     }
 
-    // Availability form and what I already sent
+    // Availability page: the form plus the slots already sent in.
     public function availability(): void
     {
         $this->availabilityPage([], []);
     }
 
-    // Save an availability block
+    // Store an availability slot.
     public function saveAvailability(): void
     {
         check_csrf();
@@ -114,12 +123,21 @@ class RequestController
 
         (new AuditLog($this->db))->write(user_id(), 'availability sent', 'availability', $id);
 
+        (new Notification($this->db))->add_for_store_managers(
+            (int) ($_SESSION['store_id'] ?? 0),
+            'New availability',
+            ($_SESSION['name'] ?? 'An employee') . ' can work ' . weekday_label($checked['weekday']) . ' '
+                . hhmm($checked['start_time']) . '–' . hhmm($checked['end_time']) . '.',
+            '/review'
+        );
+
         $this->db->commit();
 
         flash('Your availability was sent to your manager.');
         redirect('/availability');
     }
 
+    // The day-off page, with the posted values and any errors.
     private function dayOffPage(array $values, array $errors): void
     {
         $defaults = [
@@ -132,9 +150,11 @@ class RequestController
             'requests' => $this->requests->for_user((int) user_id()),
             'values'   => array_merge($defaults, $values),
             'errors'   => $errors,
+            'shell'    => 'employee',
         ], 'Day off requests');
     }
 
+    // The availability page, with the posted values and any errors.
     private function availabilityPage(array $values, array $errors): void
     {
         $defaults = [
@@ -147,6 +167,7 @@ class RequestController
             'slots'  => $this->availability->for_user((int) user_id()),
             'values' => array_merge($defaults, $values),
             'errors' => $errors,
+            'shell'  => 'employee',
         ], 'My availability');
     }
 }

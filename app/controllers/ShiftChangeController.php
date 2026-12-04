@@ -1,6 +1,5 @@
 <?php
-// Shift change requests: a manager proposes a new time, the employee accepts or declines.
-// The shift itself only changes when the employee accepts.
+// Manager proposes a new shift time, it only changes when the employee accepts
 class ShiftChangeController
 {
     private ShiftChange $changes;
@@ -19,6 +18,7 @@ class ShiftChangeController
     {
         view('staff/shift_changes', [
             'changes' => $this->changes->for_user((int) user_id()),
+            'shell'   => 'employee',
         ], 'Shift changes');
     }
 
@@ -66,6 +66,14 @@ class ShiftChangeController
 
             $this->changes->close($id, $answer);
             (new AuditLog($this->db))->write(user_id(), 'shift change ' . $answer, 'shift_change', $id);
+
+            (new Notification($this->db))->add(
+                (int) $change['requested_by'],
+                'Shift change ' . $answer,
+                ($_SESSION['name'] ?? 'The employee') . ' ' . $answer . ' the move to '
+                    . day_label($change['new_date']) . ' ' . hhmm($change['new_start']) . '–' . hhmm($change['new_end']) . '.',
+                '/changes'
+            );
 
             $this->db->commit();
         } catch (Throwable $e) {
@@ -154,6 +162,15 @@ class ShiftChangeController
         $this->db->beginTransaction();
         $id = $this->changes->create($shift, $values, (int) user_id());
         (new AuditLog($this->db))->write(user_id(), 'shift change sent', 'shift_change', $id, $values['note']);
+
+        (new Notification($this->db))->add(
+            (int) $shift['user_id'],
+            'Shift change request',
+            'Your manager wants to move your ' . day_label($shift['work_date']) . ' shift to '
+                . day_label($values['new_date']) . ' ' . $values['new_start'] . '–' . $values['new_end'] . '.',
+            '/shift-changes'
+        );
+
         $this->db->commit();
 
         if ($warnings !== []) {

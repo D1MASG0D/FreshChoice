@@ -40,7 +40,7 @@ class ShiftChange extends Model
     {
         return $this->row(
             'SELECT c.change_id AS id, c.shift_id, c.user_id, c.status, c.old_date,
-                    c.new_date, c.new_start, c.new_end,
+                    c.new_date, c.new_start, c.new_end, c.requested_by,
                     s.store_id, s.user_id AS shift_user_id
              FROM shift_change c
              JOIN shift s ON s.shift_id = c.shift_id

@@ -60,13 +60,69 @@ INSERT INTO shift_post (shift_id, store_id, shift_date, start_time, end_time, po
 (2,    2, '2026-11-26', '12:00:00', '20:00:00', 3, 11,   'claimed'),
 (NULL, 3, '2026-11-30', '09:00:00', '17:00:00', 6, NULL, 'open');
 
+-- Additional approved availability slots across all 7 weekdays for Auto-Suggest & Auto-Fill Week
+INSERT INTO availability (user_id, weekday, start_time, end_time, status, reviewed_by) VALUES
+(2, 2, '09:00:00', '17:00:00', 'approved', 1),
+(2, 3, '09:00:00', '20:00:00', 'approved', 1),
+(2, 6, '07:00:00', '17:00:00', 'approved', 1),
+(4, 4, '08:00:00', '18:00:00', 'approved', 1),
+(4, 5, '08:00:00', '18:00:00', 'approved', 1),
+(6, 1, '08:00:00', '18:00:00', 'approved', 1),
+(6, 3, '08:00:00', '18:00:00', 'approved', 1),
+(6, 5, '08:00:00', '18:00:00', 'approved', 1),
+(6, 6, '09:00:00', '18:00:00', 'approved', 1),
+(7, 2, '12:00:00', '21:00:00', 'approved', 1),
+(7, 4, '08:00:00', '18:00:00', 'approved', 1),
+(7, 7, '10:00:00', '19:00:00', 'approved', 1),
+(11, 1, '12:00:00', '21:00:00', 'approved', 5),
+(11, 2, '08:00:00', '18:00:00', 'approved', 5),
+(11, 4, '08:00:00', '18:00:00', 'approved', 5),
+(11, 6, '08:00:00', '18:00:00', 'approved', 5),
+(12, 3, '12:00:00', '21:00:00', 'approved', 5),
+(12, 4, '12:00:00', '21:00:00', 'approved', 5),
+(12, 5, '10:00:00', '20:00:00', 'approved', 5),
+(13, 1, '09:00:00', '18:00:00', 'approved', 5),
+(13, 7, '10:00:00', '19:00:00', 'approved', 5),
+(15, 1, '08:00:00', '18:00:00', 'approved', 10),
+(15, 3, '08:00:00', '18:00:00', 'approved', 10),
+(15, 5, '08:00:00', '18:00:00', 'approved', 10),
+(16, 2, '08:00:00', '18:00:00', 'approved', 10),
+(16, 4, '08:00:00', '18:00:00', 'approved', 10),
+(16, 6, '08:00:00', '18:00:00', 'approved', 10),
+(17, 1, '12:00:00', '21:00:00', 'approved', 10),
+(17, 7, '09:00:00', '18:00:00', 'approved', 10),
+(18, 2, '12:00:00', '21:00:00', 'approved', 10),
+(18, 5, '12:00:00', '21:00:00', 'approved', 10),
+(19, 4, '08:00:00', '18:00:00', 'approved', 10),
+(20, 7, '09:00:00', '18:00:00', 'approved', 10);
+
+-- Default store chat groups + Managers group
 INSERT INTO chat_group (name, store_id) VALUES
 ('Flagship team', 1),
-('Noord team',    2),
-('Zuid team',     3),
-('Managers',      NULL);
+('Noord team', 2),
+('Zuid team', 3),
+('Managers', NULL);
 
-INSERT INTO message (group_id, user_id, body) VALUES
-(1, 1, 'Welcome to the Flagship chat! Questions about the schedule can go here.'),
-(1, 2, 'Thanks Emma!'),
-(4, 5, 'Noord is short on Saturday, can anyone lend a person?');
+-- Hourly rates for the salary page (managers are not scheduled)
+UPDATE user SET hourly_rate = 22.00 WHERE role = 'manager';
+UPDATE user SET hourly_rate = 15.25 WHERE user_id IN (2, 3, 4, 7, 11, 15);
+UPDATE user SET hourly_rate = 13.50 WHERE user_id IN (10, 14, 19, 20);
+
+-- More attendance so the statistics charts have something to show
+INSERT INTO attendance (user_id, attendance_date, type, minutes_late, recorded_by) VALUES
+(2,  '2026-11-03', 'late', 10,   1),
+(2,  '2026-11-17', 'sick', NULL, 1),
+(7,  '2026-11-10', 'late', 25,   1),
+(7,  '2026-11-21', 'late', 5,    1),
+(8,  '2026-11-12', 'sick', NULL, 1),
+(9,  '2026-11-19', 'late', 15,   1),
+(10, '2026-12-01', 'sick', NULL, 1),
+(12, '2026-11-14', 'late', 20,   5),
+(13, '2026-11-28', 'sick', NULL, 5),
+(16, '2026-11-06', 'late', 30,   6),
+(17, '2026-12-02', 'sick', NULL, 6);
+
+-- A short private conversation
+INSERT INTO message (user_id, receiver_id, body) VALUES
+(2, 1, 'Hi Emma, can I swap my Saturday shift with Ruben?'),
+(1, 2, 'Fine by me if Ruben agrees. Ask him in the group chat.');
