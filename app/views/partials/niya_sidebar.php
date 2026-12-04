@@ -1,14 +1,20 @@
 <?php
 /** Shared left icon sidebar for Niya's new Manager screens. */
-$activePage   = $activePage ?? '';
-$storeId      = (int) ($_SESSION['store_id'] ?? 0);
-$pendingBadge = $storeId > 0 ? count((new LeaveRequest(db()))->pending_for_store($storeId)) : 0;
+$activePage    = $activePage ?? '';
+$storeId       = (int) ($_SESSION['store_id'] ?? 0);
+$pendingBadge  = $storeId > 0 ? count((new LeaveRequest(db()))->pending_for_store($storeId)) : 0;
+$sidebarUser   = user_id() !== null ? (new User(db()))->find((int) user_id()) : null;
+$sidebarAvatar = ! empty($sidebarUser['profile_image']) ? BASE_URL . '/' . ltrim($sidebarUser['profile_image'], '/') : '';
 ?>
 <nav class="sidebar" aria-label="Main navigation">
     <ul>
         <li>
             <a href="<?= url('/manager-account') ?>"<?= $activePage === 'account' ? ' aria-current="page"' : '' ?>>
-                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <?php if ($sidebarAvatar !== ''): ?>
+                    <img src="<?= e($sidebarAvatar) ?>" alt="" aria-hidden="true" style="width:32px; height:32px; border-radius:50%; object-fit:cover; object-position:center; display:block; border:2px solid currentColor;">
+                <?php else: ?>
+                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <?php endif; ?>
                 <span>Manager account</span>
             </a>
         </li>

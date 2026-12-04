@@ -52,9 +52,11 @@ class AuthController
 
         $storeId      = (int) ($_SESSION['store_id'] ?? 0);
         $pendingCount = $storeId > 0 ? count((new LeaveRequest(db()))->pending_for_store($storeId)) : 0;
+        $me           = (new User(db()))->find((int) user_id());
 
         view('overview', [
             'pendingCount' => $pendingCount,
+            'profileImage' => (string) ($me['profile_image'] ?? ''),
             'shell'        => 'niya',
             'niyaCss'      => 'overview2.css',
         ], 'Overview');

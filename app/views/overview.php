@@ -1,6 +1,7 @@
 <?php
 /** Niya's overview2.htm wired live to FreshChoice Manager routes & pending request badge. */
-$flashes = take_flashes();
+$flashes   = take_flashes();
+$avatarUrl = ! empty($profileImage) ? BASE_URL . '/' . ltrim($profileImage, '/') : '';
 ?>
 <header class="header">
     <h1>OVERVIEW</h1>
@@ -13,8 +14,12 @@ $flashes = take_flashes();
             <?php endif; ?>
         </a>
 
-        <a href="<?= url('/manager-account') ?>" class="header-icon account-icon" aria-label="Manager account" style="text-decoration:none;">
-            <i class="bi bi-person-circle"></i>
+        <a href="<?= url('/manager-account') ?>" class="header-icon account-icon" aria-label="Manager account" style="text-decoration:none;<?= $avatarUrl !== '' ? ' overflow:hidden; border:3px solid #EAF6E6;' : '' ?>">
+            <?php if ($avatarUrl !== ''): ?>
+                <img src="<?= e($avatarUrl) ?>" alt="Manager account" style="width:100%; height:100%; object-fit:cover; object-position:center; display:block;">
+            <?php else: ?>
+                <i class="bi bi-person-circle"></i>
+            <?php endif; ?>
         </a>
     </div>
 </header>
