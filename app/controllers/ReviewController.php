@@ -14,6 +14,8 @@ class ReviewController
     private WorkflowSecurityService $workflow;
     private Store $stores;
     private User $users;
+    private Shift $shifts;
+    private ShiftPost $posts;
 
     public function __construct(private PDO $db)
     {
@@ -22,6 +24,8 @@ class ReviewController
         $this->workflow     = new WorkflowSecurityService($db);
         $this->stores       = new Store($db);
         $this->users        = new User($db);
+        $this->shifts       = new Shift($db);
+        $this->posts        = new ShiftPost($db);
     }
 
     /** The two pending lists for this manager's store. */
@@ -51,11 +55,24 @@ class ReviewController
             redirect('/review');
         }
 
-        $req = $this->requests->find($id);
-        $this->requests->review($id, $decision, (int) user_id());
+        $req   = $this->requests->find($id);
+        $freed = 0;
+
+        $this->db->beginTransaction();
+
+        if ($this->requests->review($id, $decision, (int) user_id()) === 0) {
+            $this->db->rollBack();
+            flash('That request was already reviewed.', 'warning');
+            redirect('/review');
+        }
+
         (new AuditLog($this->db))->write(user_id(), 'day off ' . $decision, 'request', $id);
 
         if ($req !== null) {
+            if ($decision === 'approved') {
+                $freed = $this->freeShifts($req);
+            }
+
             $range = day_label($req['start_date'])
                 . ($req['end_date'] !== $req['start_date'] ? ' – ' . day_label($req['end_date']) : '');
             (new Notification($this->db))->add(
@@ -66,8 +83,39 @@ class ReviewController
             );
         }
 
-        flash('Day-off request ' . $decision . '.');
+        $this->db->commit();
+
+        $msg = 'Day-off request ' . $decision . '.';
+        if ($freed > 0) {
+            $msg .= ' ' . $freed . ' scheduled shift' . ($freed === 1 ? '' : 's') . ' freed as open shift' . ($freed === 1 ? '' : 's') . '.';
+        }
+        flash($msg);
         redirect('/review');
+    }
+
+    /** Convert any scheduled shifts overlapping an approved day-off into open shifts for the store. */
+    private function freeShifts(array $request): int
+    {
+        $shifts = $this->shifts->for_employee((int) $request['user_id'], $request['start_date'], $request['end_date']);
+        $audit  = new AuditLog($this->db);
+
+        foreach ($shifts as $shift) {
+            $postId = $this->posts->create([
+                'store_id'   => (int) $shift['store_id'],
+                'work_date'  => $shift['work_date'],
+                'start_time' => $shift['start_time'],
+                'end_time'   => $shift['end_time'],
+                'needed'     => 1,
+                'created_by' => (int) user_id(),
+            ]);
+
+            $this->shifts->delete((int) $shift['id']);
+
+            $audit->write(user_id(), 'shift freed for day off', 'shift', (int) $shift['id']);
+            $audit->write(user_id(), 'shift post created', 'shift_post', $postId);
+        }
+
+        return count($shifts);
     }
 
     /** Approve or reject one availability slot. */

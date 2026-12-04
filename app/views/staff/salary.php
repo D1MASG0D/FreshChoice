@@ -38,7 +38,7 @@ $money = fn (float $amount) => '€ ' . number_format($amount, 2, ',', '.');
             </div>
         </div>
 
-        <p style="font-size:12px; color:#5a6b60;">Gross estimate before tax. The real amount is on your payslip.</p>
+        <p style="font-size:12px; color:#5a6b60;">Gross estimate based on scheduled shifts before tax (sick or unpaid absences are not deducted). The final amount is on your payslip.</p>
 
         <h2 class="history-title">Shifts</h2>
 

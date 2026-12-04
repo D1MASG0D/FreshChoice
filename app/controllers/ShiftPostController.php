@@ -58,6 +58,12 @@ class ShiftPostController
 
         $postId = $this->posts->create($values + ['created_by' => user_id()]);
         (new AuditLog($this->db))->write(user_id(), 'shift post created', 'shift_post', $postId);
+        $this->notifyStoreStaff(
+            (int) $values['store_id'],
+            'New open shift available',
+            day_label($values['work_date']) . ' · ' . hhmm($values['start_time']) . '–' . hhmm($values['end_time']) . ' is open to claim.',
+            '/open-shifts'
+        );
 
         flash('Open shift posted for ' . day_label($values['work_date']) . '.');
         redirect('/posts');
@@ -93,6 +99,13 @@ class ShiftPostController
         ]);
 
         (new AuditLog($this->db))->write(user_id(), 'cover requested', 'shift_post', $postId);
+        $this->notifyStoreStaff(
+            (int) $shift['store_id'],
+            'Cover shift available',
+            day_label($shift['work_date']) . ' · ' . hhmm($shift['start_time']) . '–' . hhmm($shift['end_time']) . ' needs cover.',
+            '/open-shifts',
+            (int) $shift['user_id']
+        );
 
         flash('Posted for cover: employees in this store can now claim ' . day_label($shift['work_date']) . '.');
         redirect('/shift/edit?id=' . $shiftId);
@@ -169,6 +182,16 @@ class ShiftPostController
             }
 
             (new AuditLog($this->db))->write(user_id(), 'open shift claimed', 'shift', $shiftId);
+
+            $claimer = trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''));
+            (new Notification($this->db))->add_for_store_managers(
+                (int) $post['store_id'],
+                'Open shift claimed',
+                ($claimer !== '' ? $claimer : 'An employee') . ' claimed ' . day_label($post['work_date'])
+                    . ' (' . hhmm($post['start_time']) . '–' . hhmm($post['end_time']) . ').',
+                '/calendar?week=' . monday_of($post['work_date'])
+            );
+
             $this->db->commit();
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) {
@@ -179,6 +202,21 @@ class ShiftPostController
 
         flash('Shift claimed for ' . day_label($post['work_date']) . ' (' . hhmm($post['start_time']) . '–' . hhmm($post['end_time']) . ')!');
         redirect('/my-schedule?week=' . monday_of($post['work_date']));
+    }
+
+    /** Notify all employees in a store about a new open/cover shift. */
+    private function notifyStoreStaff(int $storeId, string $title, string $message, string $link, int $excludeUserId = 0): void
+    {
+        $stmt = $this->db->prepare("SELECT user_id FROM user WHERE role = 'employee' AND store_id = :store");
+        $stmt->execute(['store' => $storeId]);
+        $notifications = new Notification($this->db);
+
+        foreach ($stmt->fetchAll() as $row) {
+            $uid = (int) $row['user_id'];
+            if ($uid > 0 && $uid !== $excludeUserId) {
+                $notifications->add($uid, $title, $message, $link);
+            }
+        }
     }
 
     /** The manager page, with the form values and any error list. */
