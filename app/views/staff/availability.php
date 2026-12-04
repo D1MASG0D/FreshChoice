@@ -1,7 +1,6 @@
 <?php
 /** FR-09: Employee Weekly Availability (Alya's availability.html wired live to freshchoice_db.availability). */
-$flashes  = $_SESSION['flashes'] ?? [];
-unset($_SESSION['flashes']);
+$flashes  = take_flashes();
 $dayNames = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
 ?>
 <div class="phone">

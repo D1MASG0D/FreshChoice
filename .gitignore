@@ -1,0 +1,11 @@
+# User-uploaded profile photos (keep folder tracked via .gitkeep)
+public/images/avatars/*
+!public/images/avatars/.gitkeep
+
+# Runtime logs / temporary storage
+storage/
+
+# Local environment & OS files
+.env
+.DS_Store
+Thumbs.db

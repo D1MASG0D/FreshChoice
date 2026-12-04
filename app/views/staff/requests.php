@@ -1,7 +1,6 @@
 <?php
 /** FR-02: Employee Day-Off Requests (Alya's day-off.html wired live to freshchoice_db.request). */
-$flashes = $_SESSION['flashes'] ?? [];
-unset($_SESSION['flashes']);
+$flashes = take_flashes();
 ?>
 <div class="phone">
 

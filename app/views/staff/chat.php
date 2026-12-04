@@ -1,6 +1,7 @@
 <?php
 /** FR-07: Employee Group Chat (Alya's mobile .phone UI wired to Sebi's ChatController + chat.js). */
-$lastId = $messages === [] ? 0 : (int) $messages[count($messages) - 1]['id'];
+$lastId  = $messages === [] ? 0 : (int) $messages[count($messages) - 1]['id'];
+$flashes = take_flashes();
 ?>
 <div class="phone">
 
@@ -10,6 +11,10 @@ $lastId = $messages === [] ? 0 : (int) $messages[count($messages) - 1]['id'];
         </a>
         <h1><?= e($group['name'] ?? 'Group Chat') ?></h1>
     </header>
+
+    <?php foreach ($flashes as $f): ?>
+        <div class="emp-flash emp-flash-<?= e($f['type'] ?? 'success') ?>"><?= e($f['message'] ?? '') ?></div>
+    <?php endforeach; ?>
 
     <main class="page-content" style="display:flex; flex-direction:column; gap:12px;">
         <?php if (count($groups) > 1): ?>

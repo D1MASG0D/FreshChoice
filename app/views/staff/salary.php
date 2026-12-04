@@ -1,6 +1,7 @@
 <?php
 // FR-11: estimated pay for one month
-$money = fn (float $amount) => '€ ' . number_format($amount, 2, ',', '.');
+$money   = fn (float $amount) => '€ ' . number_format($amount, 2, ',', '.');
+$flashes = take_flashes();
 ?>
 <div class="phone">
 
@@ -10,6 +11,10 @@ $money = fn (float $amount) => '€ ' . number_format($amount, 2, ',', '.');
         </a>
         <h1>My Salary</h1>
     </header>
+
+    <?php foreach ($flashes as $f): ?>
+        <div class="emp-flash emp-flash-<?= e($f['type'] ?? 'success') ?>"><?= e($f['message'] ?? '') ?></div>
+    <?php endforeach; ?>
 
     <main class="page-content">
         <div class="week">

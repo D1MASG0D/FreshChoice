@@ -1,6 +1,7 @@
 <?php
 /** FR-03: Employee My Schedule (Alya's schedule.html wired live to freshchoice_db.shift + store). */
 $employeeName = (string) ($_SESSION['name'] ?? 'Employee');
+$flashes      = take_flashes();
 ?>
 <div class="phone">
 
@@ -22,6 +23,10 @@ $employeeName = (string) ($_SESSION['name'] ?? 'Employee');
             </div>
         </div>
     </header>
+
+    <?php foreach ($flashes as $f): ?>
+        <div class="emp-flash emp-flash-<?= e($f['type'] ?? 'success') ?>"><?= e($f['message'] ?? '') ?></div>
+    <?php endforeach; ?>
 
     <main class="page-content">
         <div class="week">
