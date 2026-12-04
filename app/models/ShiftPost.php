@@ -35,6 +35,28 @@ class ShiftPost extends Model
         );
     }
 
+    /** Open posts between two dates, for the scheduling alerts page. $storeId = 0 means all stores. */
+    public function open_between(string $from, string $to, int $storeId = 0): array
+    {
+        $sql = "SELECT p.post_id AS id, p.shift_id, p.store_id, p.shift_date AS work_date,
+                       p.start_time, p.end_time, p.needed, s.name AS store_name
+                FROM shift_post p
+                JOIN store s ON s.store_id = p.store_id
+                WHERE p.status = 'open'
+                  AND p.shift_date BETWEEN :from AND :to";
+
+        $params = ['from' => $from, 'to' => $to];
+
+        if ($storeId > 0) {
+            $sql .= ' AND p.store_id = :store';
+            $params['store'] = $storeId;
+        }
+
+        $sql .= ' ORDER BY p.shift_date, p.start_time';
+
+        return $this->rows($sql, $params);
+    }
+
     /** One post by id, or null when not found. */
     public function find(int $id): ?array
     {
