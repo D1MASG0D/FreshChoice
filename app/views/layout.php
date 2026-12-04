@@ -62,8 +62,8 @@ $isTab   = static fn (string $suffix): bool => str_ends_with($empPath, $suffix);
     <a href="<?= url('/overview') ?>" class="<?= ($isTab('/overview') || $isTab('/public/') || $isTab('/public')) ? 'active' : '' ?>"><i class="bi bi-house-door"></i><span>Home</span></a>
     <a href="<?= url('/my-schedule') ?>" class="<?= $isTab('/my-schedule') ? 'active' : '' ?>"><i class="bi bi-calendar-week"></i><span>Schedule</span></a>
     <a href="<?= url('/open-shifts') ?>" class="<?= $isTab('/open-shifts') ? 'active' : '' ?>"><i class="bi bi-bell"></i><span>Shifts</span></a>
-    <a href="<?= url('/requests') ?>" class="<?= $isTab('/requests') ? 'active' : '' ?>"><i class="bi bi-calendar-plus"></i><span>Day Off</span></a>
     <a href="<?= url('/chat') ?>" class="<?= $isTab('/chat') ? 'active' : '' ?>"><i class="bi bi-chat-dots"></i><span>Chat</span></a>
+    <a href="<?= url('/requests') ?>" class="<?= $isTab('/requests') ? 'active' : '' ?>"><i class="bi bi-calendar-plus"></i><span>Day Off</span></a>
 </nav>
 </body>
 </html>
