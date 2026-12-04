@@ -49,7 +49,7 @@ class User extends Model
     {
         return $this->rows(
             'SELECT u.user_id AS id, u.first_name, u.last_name, u.email, u.phone_number,
-                    u.role, u.store_id, u.contract_hours, s.name AS store_name
+                    u.role, u.store_id, u.contract_hours, u.profile_image, s.name AS store_name
              FROM user u
              LEFT JOIN store s ON s.store_id = u.store_id
              ORDER BY s.name, u.role, u.last_name, u.first_name'

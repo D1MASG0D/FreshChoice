@@ -116,5 +116,133 @@ $activePage = 'accounts';
                 </div>
             </section>
         </form>
+
+        <section class="staff-directory" aria-labelledby="directory-title">
+            <div class="directory-header">
+                <h2 class="section-title" id="directory-title" style="margin:0;">Staff Directory (<?= count($accounts) ?>)</h2>
+                <div class="directory-filters">
+                    <input type="search" id="staffSearch" placeholder="Search name, email or phone..." aria-label="Search staff">
+                    <select id="staffStoreFilter" aria-label="Filter by store">
+                        <option value="">All stores</option>
+                        <?php foreach ($stores as $store): ?>
+                            <option value="<?= (int) $store['id'] ?>"><?= e($store['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
+            <div class="directory-table-wrap">
+                <table class="directory-table" id="staffDirectoryTable">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Role</th>
+                            <th>Store</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Hours</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($accounts as $acc):
+                            $name      = trim(($acc['first_name'] ?? '') . ' ' . ($acc['last_name'] ?? ''));
+                            $initials  = strtoupper(substr($acc['first_name'] ?? 'U', 0, 1) . substr($acc['last_name'] ?? '', 0, 1));
+                            $imgUrl    = ! empty($acc['profile_image']) ? BASE_URL . '/' . ltrim($acc['profile_image'], '/') : '';
+                            $phone     = trim((string) ($acc['phone_number'] ?? ''));
+                            $isSelf    = (int) $acc['id'] === (int) user_id();
+                        ?>
+                            <tr data-store="<?= (int) ($acc['store_id'] ?? 0) ?>"
+                                data-search="<?= e(strtolower($name . ' ' . ($acc['email'] ?? '') . ' ' . $phone . ' ' . ($acc['store_name'] ?? ''))) ?>">
+                                <td>
+                                    <div class="dir-person">
+                                        <span class="dir-avatar">
+                                            <?php if ($imgUrl !== ''): ?>
+                                                <img src="<?= e($imgUrl) ?>" alt="">
+                                            <?php else: ?>
+                                                <?= e($initials) ?>
+                                            <?php endif; ?>
+                                        </span>
+                                        <strong><?= e($name) ?></strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="dir-badge dir-badge-<?= e($acc['role']) ?>"><?= e(ucfirst($acc['role'])) ?></span>
+                                </td>
+                                <td><?= e($acc['store_name'] ?? '—') ?></td>
+                                <td><a class="dir-link" href="mailto:<?= e($acc['email']) ?>"><?= e($acc['email']) ?></a></td>
+                                <td>
+                                    <?php if ($phone !== ''): ?>
+                                        <a class="dir-link" href="tel:<?= e(preg_replace('/\s+/', '', $phone)) ?>"><?= e($phone) ?></a>
+                                    <?php else: ?>
+                                        <span style="color:#7a8b80;">—</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= (int) ($acc['contract_hours'] ?? 16) ?> h/wk</td>
+                                <td style="text-align:right;">
+                                    <?php if (! $isSelf): ?>
+                                        <a href="<?= url('/messages?with=' . (int) $acc['id']) ?>" class="dir-msg-btn" title="Send private message">
+                                            <i class="bi bi-envelope"></i> Message
+                                        </a>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <style>
+            .staff-directory { margin-top: 38px; padding-top: 28px; border-top: 2px solid #c9dec5; }
+            .directory-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px; }
+            .directory-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+            .directory-filters input, .directory-filters select {
+                padding: 9px 12px; border: 1px solid #9ab997; border-radius: 8px; font-size: 14px; background: #fff; color: #153f30;
+            }
+            .directory-filters input { min-width: 240px; }
+            .directory-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #c9dec5; border-radius: 10px; }
+            .directory-table { width: 100%; border-collapse: collapse; font-size: 14px; color: #153f30; }
+            .directory-table th { text-align: left; padding: 12px 14px; background: #eaf6e6; border-bottom: 1px solid #c9dec5; font-weight: 600; white-space: nowrap; }
+            .directory-table td { padding: 11px 14px; border-bottom: 1px solid #edf4ec; vertical-align: middle; }
+            .directory-table tbody tr:last-child td { border-bottom: none; }
+            .directory-table tbody tr:hover { background: #f7fbf6; }
+            .dir-person { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+            .dir-avatar {
+                width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+                background: #d2e5ca; color: #153f30; font-weight: 700; font-size: 13px;
+                display: inline-flex; align-items: center; justify-content: center;
+            }
+            .dir-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+            .dir-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+            .dir-badge-manager { background: #153f30; color: #fff; }
+            .dir-badge-employee { background: #eaf6e6; color: #28752b; border: 1px solid #b5d6b0; }
+            .dir-link { color: #153f30; text-decoration: none; }
+            .dir-link:hover { text-decoration: underline; color: #28752b; }
+            .dir-msg-btn {
+                display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+                border-radius: 6px; border: 1px solid #28752b; color: #28752b; background: #eaf6e6;
+                text-decoration: none; font-size: 12px; font-weight: 600; white-space: nowrap;
+            }
+            .dir-msg-btn:hover { background: #28752b; color: #fff; }
+        </style>
+        <script>
+        (function () {
+            var search = document.getElementById('staffSearch');
+            var store  = document.getElementById('staffStoreFilter');
+            var rows   = document.querySelectorAll('#staffDirectoryTable tbody tr');
+            function filter() {
+                var q = (search.value || '').trim().toLowerCase();
+                var s = store.value || '';
+                rows.forEach(function (tr) {
+                    var okStore  = !s || tr.getAttribute('data-store') === s;
+                    var okSearch = !q || (tr.getAttribute('data-search') || '').indexOf(q) !== -1;
+                    tr.style.display = (okStore && okSearch) ? '' : 'none';
+                });
+            }
+            search.addEventListener('input', filter);
+            store.addEventListener('change', filter);
+        })();
+        </script>
     </main>
 </div>
