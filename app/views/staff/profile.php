@@ -22,19 +22,30 @@ $flashes   = take_flashes();
             <form method="post" action="<?= url('/profile/photo') ?>" enctype="multipart/form-data" style="margin:0;">
                 <?= csrf_field() ?>
                 <input type="file" id="employeePhotoInput" name="photo" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()">
-                <label for="employeePhotoInput" title="Change profile photo" style="position:relative; display:inline-block; cursor:pointer; margin-bottom:10px;">
-                    <div class="large-avatar" style="margin:0; overflow:hidden;">
+                <label for="employeePhotoInput" class="avatar-picker" title="Change profile photo">
+                    <div class="large-avatar" style="position:relative; margin:0; overflow:hidden;">
                         <?php if ($avatarUrl !== ''): ?>
                             <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
                         <?php else: ?>
                             <i class="bi bi-person"></i>
                         <?php endif; ?>
+                        <span class="avatar-hover-overlay" aria-hidden="true">
+                            <i class="bi bi-pencil-fill"></i>
+                        </span>
                     </div>
-                    <span aria-hidden="true" style="position:absolute; right:0; bottom:0; width:32px; height:32px; border-radius:50%; background:#2e7d32; color:#fff; border:2.5px solid #fff; display:flex; align-items:center; justify-content:center; font-size:13px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
-                        <i class="bi bi-pencil-fill"></i>
-                    </span>
                 </label>
             </form>
+            <style>
+                .avatar-picker { position: relative; display: inline-block; cursor: pointer; margin-bottom: 10px; }
+                .avatar-hover-overlay {
+                    position: absolute; inset: 0; border-radius: 50%;
+                    background: rgba(21, 63, 48, 0.55); color: #fff;
+                    display: flex; align-items: center; justify-content: center;
+                    font-size: 24px; opacity: 0; transition: opacity .2s ease;
+                }
+                .avatar-picker:hover .avatar-hover-overlay,
+                .avatar-picker:focus-within .avatar-hover-overlay { opacity: 1; }
+            </style>
             <h2 class="employee-name"><?= e($fullName) ?></h2>
             <p><?= e(ucfirst($user['role'] ?? 'employee')) ?></p>
             <?php if ($avatarUrl !== ''): ?>

@@ -24,19 +24,30 @@ $activePage = 'account';
                 <form method="post" action="<?= url('/profile/photo') ?>" enctype="multipart/form-data" style="margin:0;">
                     <?= csrf_field() ?>
                     <input type="file" id="managerPhotoInput" name="photo" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()">
-                    <label for="managerPhotoInput" class="avatar-picker" title="Change profile photo" style="position:relative; display:inline-block; cursor:pointer;">
-                        <div class="avatar" aria-hidden="true" style="display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; color:#153f30; overflow:hidden;">
+                    <label for="managerPhotoInput" class="avatar-picker" title="Change profile photo">
+                        <div class="avatar" aria-hidden="true" style="position:relative; display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; color:#153f30; overflow:hidden;">
                             <?php if ($avatarUrl !== ''): ?>
                                 <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
                             <?php else: ?>
                                 <?= e($initials) ?>
                             <?php endif; ?>
+                            <span class="avatar-hover-overlay" aria-hidden="true">
+                                <i class="bi bi-pencil-fill"></i>
+                            </span>
                         </div>
-                        <span class="avatar-edit-badge" aria-hidden="true" style="position:absolute; right:4px; bottom:4px; width:36px; height:36px; border-radius:50%; background:#2e7d32; color:#fff; border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-size:15px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
-                            <i class="bi bi-pencil-fill"></i>
-                        </span>
                     </label>
                 </form>
+                <style>
+                    .avatar-picker { position: relative; display: inline-block; cursor: pointer; }
+                    .avatar-hover-overlay {
+                        position: absolute; inset: 0; border-radius: 50%;
+                        background: rgba(21, 63, 48, 0.55); color: #fff;
+                        display: flex; align-items: center; justify-content: center;
+                        font-size: 26px; opacity: 0; transition: opacity .2s ease;
+                    }
+                    .avatar-picker:hover .avatar-hover-overlay,
+                    .avatar-picker:focus-within .avatar-hover-overlay { opacity: 1; }
+                </style>
                 <p class="profile-name"><?= e($fullName) ?></p>
                 <p class="profile-role">Manager · <?= e($store['name'] ?? '') ?></p>
                 <?php if ($avatarUrl !== ''): ?>
