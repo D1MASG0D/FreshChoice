@@ -17,7 +17,7 @@ if ($shell === 'employee'): ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> · <?= APP_NAME ?></title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/employee.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/employee.css?v=<?= @filemtime(BASE_PATH . '/public/css/employee.css') ?: 1 ?>">
     <style>
         .emp-flash { margin: 12px 16px 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 500; }
         .emp-flash-success { background: #dff3e4; color: #1b4d2e; border: 1px solid #9fd4ad; }

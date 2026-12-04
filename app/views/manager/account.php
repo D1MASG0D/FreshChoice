@@ -25,9 +25,9 @@ $activePage = 'account';
                     <?= csrf_field() ?>
                     <input type="file" id="managerPhotoInput" name="photo" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()">
                     <label for="managerPhotoInput" class="avatar-picker" title="Change profile photo">
-                        <div class="avatar" aria-hidden="true" style="position:relative; display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; color:#153f30; overflow:hidden;">
+                        <div class="avatar" aria-hidden="true" style="position:relative; width:10.5rem; height:10.5rem; padding:0; display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:700; color:#153f30; overflow:hidden;">
                             <?php if ($avatarUrl !== ''): ?>
-                                <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
+                                <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover; object-position:center; display:block;">
                             <?php else: ?>
                                 <?= e($initials) ?>
                             <?php endif; ?>

@@ -108,9 +108,9 @@ $avatarUrl = ! empty($profileImage) ? BASE_URL . '/' . ltrim($profileImage, '/')
         </header>
 
         <div class="menu-profile">
-            <div class="large-avatar" style="overflow:hidden;<?= $avatarUrl !== '' ? ' width:80px; height:80px; padding:0;' : '' ?>">
+            <div class="large-avatar">
                 <?php if ($avatarUrl !== ''): ?>
-                    <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover; display:block;">
+                    <img src="<?= e($avatarUrl) ?>" alt="Profile photo">
                 <?php else: ?>
                     <i class="bi bi-person"></i>
                 <?php endif; ?>

@@ -23,9 +23,9 @@ $flashes   = take_flashes();
                 <?= csrf_field() ?>
                 <input type="file" id="employeePhotoInput" name="photo" accept="image/jpeg,image/png,image/webp" hidden onchange="this.form.submit()">
                 <label for="employeePhotoInput" class="avatar-picker" title="Change profile photo">
-                    <div class="large-avatar" style="position:relative; margin:0; overflow:hidden;">
+                    <div class="large-avatar" style="position:relative; margin:0;">
                         <?php if ($avatarUrl !== ''): ?>
-                            <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
+                            <img src="<?= e($avatarUrl) ?>" alt="Profile photo">
                         <?php else: ?>
                             <i class="bi bi-person"></i>
                         <?php endif; ?>
