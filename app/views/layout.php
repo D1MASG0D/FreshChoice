@@ -44,20 +44,26 @@ if ($shell === 'employee'): ?>
         }
         .emp-bottom-nav a {
             display: flex; flex-direction: column; align-items: center; gap: 2px;
-            text-decoration: none; color: #395142; font-size: 11px; font-weight: 600; padding: 2px 8px;
+            text-decoration: none; color: #395142; font-size: 11px; font-weight: 600;
+            padding: 6px 10px; border-radius: 10px; transition: background .15s, color .15s;
         }
         .emp-bottom-nav a i { font-size: 20px; }
-        .emp-bottom-nav a:hover { color: #28752b; }
+        .emp-bottom-nav a:hover,
+        .emp-bottom-nav a.active { background: #E8F3E1; color: #28752b; }
     </style>
 </head>
 <body>
 <?= $content ?>
+<?php
+$empPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+$isTab   = static fn (string $suffix): bool => str_ends_with($empPath, $suffix);
+?>
 <nav class="emp-bottom-nav" aria-label="Mobile navigation">
-    <a href="<?= url('/overview') ?>"><i class="bi bi-house-door"></i><span>Home</span></a>
-    <a href="<?= url('/my-schedule') ?>"><i class="bi bi-calendar-week"></i><span>Schedule</span></a>
-    <a href="<?= url('/open-shifts') ?>"><i class="bi bi-bell"></i><span>Shifts</span></a>
-    <a href="<?= url('/chat') ?>"><i class="bi bi-chat-dots"></i><span>Chat</span></a>
-    <a href="<?= url('/profile') ?>"><i class="bi bi-person-circle"></i><span>Profile</span></a>
+    <a href="<?= url('/overview') ?>" class="<?= ($isTab('/overview') || $isTab('/public/') || $isTab('/public')) ? 'active' : '' ?>"><i class="bi bi-house-door"></i><span>Home</span></a>
+    <a href="<?= url('/my-schedule') ?>" class="<?= $isTab('/my-schedule') ? 'active' : '' ?>"><i class="bi bi-calendar-week"></i><span>Schedule</span></a>
+    <a href="<?= url('/open-shifts') ?>" class="<?= $isTab('/open-shifts') ? 'active' : '' ?>"><i class="bi bi-bell"></i><span>Shifts</span></a>
+    <a href="<?= url('/requests') ?>" class="<?= $isTab('/requests') ? 'active' : '' ?>"><i class="bi bi-calendar-plus"></i><span>Requests</span></a>
+    <a href="<?= url('/chat') ?>" class="<?= $isTab('/chat') ? 'active' : '' ?>"><i class="bi bi-chat-dots"></i><span>Chat</span></a>
 </nav>
 </body>
 </html>
