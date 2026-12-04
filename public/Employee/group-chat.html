@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Chat</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
+
+    <div class="phone">
+
+        <header class="page-heading">
+
+            <a href="index.html" aria-label="Back to dashboard">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+
+            <i class="bi bi-people"></i>
+            <h1>Group Chat</h1>
+
+        </header>
+
+        <main class="page-content chat-content">
+
+            <div class="chat-title">
+                <h2>FreshChoice Team</h2>
+                <p>Employee and manager group chat</p>
+            </div>
+
+            <p class="chat-notice">
+                Preview only. Messaging is not connected yet.
+            </p>
+
+            <p class="chat-date">Example messages</p>
+
+            <div class="chat-message">
+
+                <div class="chat-avatar">
+                    <i class="bi bi-person"></i>
+                </div>
+
+                <div class="message">
+
+                    <strong>Manager</strong>
+
+                    <p>Hi team, please check your shifts for next week.</p>
+
+                    <small>09:00</small>
+
+                </div>
+
+            </div>
+
+            <div class="chat-message own-message">
+
+                <div class="message">
+
+                    <strong class="employee-name">Emma Clark</strong>
+
+                    <p>Thanks for the update!</p>
+
+                    <small>09:05</small>
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <div class="chat-input">
+
+            <input type="text" placeholder="Type a message..." aria-label="Message" disabled>
+
+            <button type="button" aria-label="Send message" disabled>
+                <i class="bi bi-send"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
