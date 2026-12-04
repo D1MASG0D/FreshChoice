@@ -37,6 +37,14 @@ $flashes   = take_flashes();
             </form>
             <h2 class="employee-name"><?= e($fullName) ?></h2>
             <p><?= e(ucfirst($user['role'] ?? 'employee')) ?></p>
+            <?php if ($avatarUrl !== ''): ?>
+                <form method="post" action="<?= url('/profile/photo/delete') ?>" style="margin-top:6px;">
+                    <?= csrf_field() ?>
+                    <button type="submit" style="background:none; border:none; color:#c9302c; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline;">
+                        <i class="bi bi-trash3"></i> Remove photo
+                    </button>
+                </form>
+            <?php endif; ?>
         </div>
 
         <div class="information">

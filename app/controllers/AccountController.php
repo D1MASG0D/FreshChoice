@@ -190,6 +190,30 @@ class AccountController
         redirect($backUrl);
     }
 
+    /** Remove the signed-in user's uploaded profile photo. */
+    public function deletePhoto(): void
+    {
+        check_csrf();
+
+        $backUrl = is_manager() ? '/manager-account' : '/profile';
+        $uid     = (int) user_id();
+        $current = $this->users->find($uid);
+        $oldRel  = (string) ($current['profile_image'] ?? '');
+
+        if ($oldRel !== '' && str_starts_with($oldRel, 'images/avatars/')) {
+            $oldFull = BASE_PATH . '/public/' . $oldRel;
+            if (is_file($oldFull)) {
+                @unlink($oldFull);
+            }
+        }
+
+        $this->users->update_profile_image($uid, null);
+        (new AuditLog($this->db))->write($uid, 'profile photo removed', 'user', $uid);
+
+        flash('Profile photo removed.');
+        redirect($backUrl);
+    }
+
     /** Give somebody in your store a temporary password. */
     public function resetPassword(): void
     {

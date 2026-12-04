@@ -39,6 +39,14 @@ $activePage = 'account';
                 </form>
                 <p class="profile-name"><?= e($fullName) ?></p>
                 <p class="profile-role">Manager · <?= e($store['name'] ?? '') ?></p>
+                <?php if ($avatarUrl !== ''): ?>
+                    <form method="post" action="<?= url('/profile/photo/delete') ?>" style="margin-top:6px;">
+                        <?= csrf_field() ?>
+                        <button type="submit" style="background:none; border:none; color:#c9302c; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline;">
+                            <i class="bi bi-trash3"></i> Remove photo
+                        </button>
+                    </form>
+                <?php endif; ?>
             </div>
 
             <section class="info-card" aria-labelledby="personal-title">
