@@ -200,3 +200,28 @@ function hhmm(?string $time): string
 {
     return $time === null ? '' : substr($time, 0, 5);
 }
+
+/**
+ * The Monday a page asked for (?week=...), snapped to a Monday and kept
+ * inside the planning window. Shared by the schedule, hours and alert pages.
+ */
+function planning_week(): string
+{
+    $requested = trim($_GET['week'] ?? '');
+    $monday = $requested !== '' && strtotime($requested) !== false
+        ? monday_of($requested)
+        : monday_of('today');
+
+    $firstMonday = monday_of('today');
+    $lastMonday  = date('Y-m-d', strtotime($firstMonday . ' +' . MAX_WEEKS_AHEAD . ' weeks'));
+
+    if ($monday < $firstMonday) {
+        return $firstMonday;
+    }
+
+    if ($monday > $lastMonday) {
+        return $lastMonday;
+    }
+
+    return $monday;
+}
