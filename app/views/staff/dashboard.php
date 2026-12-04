@@ -11,28 +11,25 @@ $avatarUrl = ! empty($profileImage) ? BASE_URL . '/' . ltrim($profileImage, '/')
                 <i class="bi bi-list"></i>
             </button>
 
-            <div class="brand">
-                <h1>FreshChoice</h1>
-                <p>Employee</p>
-            </div>
+            <div class="dashboard-profile">
+                <a href="<?= url('/profile') ?>" class="dashboard-profile-link" aria-label="Profile">
+                    <div class="profile-icon">
+                        <?php if ($avatarUrl !== ''): ?>
+                            <img src="<?= e($avatarUrl) ?>" alt="Profile photo">
+                        <?php else: ?>
+                            <i class="bi bi-person"></i>
+                        <?php endif; ?>
+                    </div>
+                    <h3 class="employee-name"><?= e($employeeName) ?></h3>
+                </a>
 
-            <a href="<?= url('/notifications') ?>" class="icon-button notification-bell" aria-label="Notifications">
-                <i class="bi bi-bell"></i>
-                <?php if ($openShiftCount > 0): ?>
-                    <span id="bellDot"></span>
-                <?php endif; ?>
-            </a>
-        </div>
-
-        <div class="dashboard-profile">
-            <div class="profile-icon" style="overflow:hidden;">
-                <?php if ($avatarUrl !== ''): ?>
-                    <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover;">
-                <?php else: ?>
-                    <i class="bi bi-people-fill"></i>
-                <?php endif; ?>
+                <a href="<?= url('/notifications') ?>" class="icon-button notification-bell" aria-label="Notifications">
+                    <i class="bi bi-bell"></i>
+                    <?php if ($openShiftCount > 0): ?>
+                        <span id="bellDot"></span>
+                    <?php endif; ?>
+                </a>
             </div>
-            <h3 class="employee-name"><?= e($employeeName) ?></h3>
         </div>
     </header>
 
@@ -111,8 +108,12 @@ $avatarUrl = ! empty($profileImage) ? BASE_URL . '/' . ltrim($profileImage, '/')
         </header>
 
         <div class="menu-profile">
-            <div class="large-avatar">
-                <i class="bi bi-person"></i>
+            <div class="large-avatar" style="overflow:hidden;<?= $avatarUrl !== '' ? ' width:80px; height:80px; padding:0;' : '' ?>">
+                <?php if ($avatarUrl !== ''): ?>
+                    <img src="<?= e($avatarUrl) ?>" alt="Profile photo" style="width:100%; height:100%; object-fit:cover; display:block;">
+                <?php else: ?>
+                    <i class="bi bi-person"></i>
+                <?php endif; ?>
             </div>
             <h3 class="employee-name"><?= e($employeeName) ?></h3>
             <p>Employee</p>
