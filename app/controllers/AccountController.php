@@ -236,6 +236,44 @@ class AccountController
         redirect('/accounts');
     }
 
+    /** Delete an existing user account (managers only; cannot delete yourself). */
+    public function destroy(): void
+    {
+        check_csrf();
+        AccessControl::requireManager();
+
+        $targetId = (int) ($_POST['user_id'] ?? 0);
+
+        if ($targetId <= 0 || $targetId === (int) user_id()) {
+            flash('You cannot delete your own account.', 'danger');
+            redirect('/accounts');
+        }
+
+        $target = $this->users->find($targetId);
+        if ($target === null) {
+            flash('That account does not exist any more.', 'warning');
+            redirect('/accounts');
+        }
+
+        $oldRel = (string) ($target['profile_image'] ?? '');
+        if ($oldRel !== '' && str_starts_with($oldRel, 'images/avatars/')) {
+            $oldFull = BASE_PATH . '/public/' . $oldRel;
+            if (is_file($oldFull)) {
+                @unlink($oldFull);
+            }
+        }
+
+        $fullName = trim(($target['first_name'] ?? '') . ' ' . ($target['last_name'] ?? ''));
+
+        $this->db->beginTransaction();
+        $this->users->delete($targetId);
+        (new AuditLog($this->db))->write(user_id(), 'account deleted', 'user', $targetId, (string) ($target['email'] ?? ''));
+        $this->db->commit();
+
+        flash('Account deleted: ' . ($fullName !== '' ? $fullName : $target['email']) . '.');
+        redirect('/accounts');
+    }
+
     /** The page, with the posted values and any error list. */
     private function page(array $values, array $errors): void
     {

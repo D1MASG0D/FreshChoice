@@ -196,6 +196,16 @@ $activePage = 'accounts';
                                         <a href="<?= url('/messages?with=' . (int) $acc['id']) ?>" class="dir-msg-btn" title="Send private message">
                                             <i class="bi bi-envelope"></i> Message
                                         </a>
+                                        <form method="post"
+                                              action="<?= url('/accounts/delete') ?>"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('Delete account for <?= e(addslashes($name)) ?>? This will permanently remove their shifts and requests.');">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="user_id" value="<?= (int) $acc['id'] ?>">
+                                            <button type="submit" class="dir-del-btn" title="Delete account">
+                                                <i class="bi bi-trash3"></i> Delete
+                                            </button>
+                                        </form>
                                     <?php endif; ?>
                                 </td>
                             </tr>
@@ -274,6 +284,12 @@ $activePage = 'accounts';
                 font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
             }
             .dir-reset-btn:hover { background: #153f30; color: #fff; }
+            .dir-del-btn {
+                display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; margin-left: 6px;
+                border-radius: 6px; border: 1px solid #c9302c; color: #c9302c; background: #fff;
+                font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+            }
+            .dir-del-btn:hover { background: #c9302c; color: #fff; }
             .dir-modal {
                 position: fixed; inset: 0; background: rgba(15, 35, 27, 0.48);
                 display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px;

@@ -91,4 +91,13 @@ class User extends Model
             ['path' => $path, 'id' => $userId]
         );
     }
+
+    /** Permanently delete an account (related rows cascade or nullify via FKs). */
+    public function delete(int $userId): int
+    {
+        return $this->execute(
+            'DELETE FROM user WHERE user_id = :id',
+            ['id' => $userId]
+        );
+    }
 }

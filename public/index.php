@@ -110,6 +110,7 @@ $routes = [
     'GET /accounts'         => ['AccountController', 'index', 'manager'],
     'POST /accounts/save'   => ['AccountController', 'store', 'manager'],
     'POST /accounts/reset'  => ['AccountController', 'resetPassword', 'manager'],
+    'POST /accounts/delete' => ['AccountController', 'destroy', 'manager'],
     'GET /manager-account'  => ['AccountController', 'managerAccount', 'manager'],
     'POST /profile/photo'        => ['AccountController', 'uploadPhoto', 'any'],
     'POST /profile/photo/delete' => ['AccountController', 'deletePhoto', 'any'],
