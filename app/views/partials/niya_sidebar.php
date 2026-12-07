@@ -1,7 +1,6 @@
 <?php
 /** Shared left icon sidebar for Niya's new Manager screens. */
 $activePage    = $activePage ?? '';
-$storeId       = (int) ($_SESSION['store_id'] ?? 0);
 $unreadBadge   = user_id() !== null ? (new Notification(db()))->unread_count((int) user_id()) : 0;
 $sidebarUser   = user_id() !== null ? (new User(db()))->find((int) user_id()) : null;
 $sidebarAvatar = ! empty($sidebarUser['profile_image']) ? BASE_URL . '/' . ltrim($sidebarUser['profile_image'], '/') : '';
